@@ -344,7 +344,7 @@ def _set_session(ws, sid):
 
 def _rendered(ws, slug):
     """An episode's rendered files in out/ (video, thumbnail, captions)."""
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,80}", str(slug or "")):
+    if not re.fullmatch(r"_?[a-z0-9][a-z0-9-]{1,80}", str(slug or "")):   # "_name": a test render (owner, 2026-11-28: could not delete)
         raise ValueError("unknown episode")
     out = factory_dir(_cfg(ws)) / "out"
     return [f for f in out.glob(f"{slug}*") if re.fullmatch(re.escape(slug) + r"(-(hyperframes|remotion))?\.(mp4|jpg|srt)", f.name)]
@@ -420,7 +420,7 @@ def queue_video(ws, slug, date=None, title=None, description=None, tags=None):
     from datetime import date as date_cls
     from .agents.yt_publish import enqueue_youtube
     from . import platforms
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,80}", str(slug or "")):
+    if not re.fullmatch(r"_?[a-z0-9][a-z0-9-]{1,80}", str(slug or "")):   # "_name": a test render (owner, 2026-11-28: could not delete)
         raise ValueError("unknown episode")
     cfg = _cfg(ws)
     root = factory_dir(cfg)
