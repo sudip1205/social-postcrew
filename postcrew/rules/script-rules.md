@@ -110,7 +110,8 @@ Only when the look is Sketch Screens (script.json "style": "sketch"); its kit gu
 - Data moves as packets along wires with a tag ("seq 5", "50 MS"); a state change lands as a stamp ("MISSED", "HIT", "JAMMED").
 - One tall world, sections stacked down it; the camera only moves down (S8).
 - Text is clean and professional (Inter), never a pixel or gaming font, and no text touches the left or right edge: keep every word
-  between x 80 and x 1000 (owner, 2026-11-28).
+  between x 80 and x 1000 (owner, 2026-11-28). Boxes, devices and panels never touch the sides either: every one stays at least
+  40 px inside the left and right edges on screen, at the camera's zoom; the storyboard check fails otherwise (owner, 2026-11-29).
 - Lines and boxes are steady, straight hand-drawn strokes, like a marker on a board: they never shake or vibrate (owner, 2026-11-28).
 
 ## S9. Check before done
