@@ -456,11 +456,11 @@ class ShortsWriter(Agent):
                 "storyboard_errors": problems, "word_budget": budget, "storyboard": str(ep / "build-iso" / "storyboard.png")}
 
     def _restyle(self, ctx, root, slug, look, guidance=None):
-        """Factory > Use a plan, in another look (owner, 2026-11-18): draw an approved Isometric script in Signal (blue), or the other way round.
+        """Factory > Use a plan, in another look (owner, 2026-11-18): draw an approved script again in another canvas look (Isometric, Signal, Sketch).
         The beats (every word, in order) and the approved voice stay; only explainer.js is drawn again in the new kit. The desk keeps its
         approvals and is told the new look."""
         from .. import voice_desk
-        if look not in ("iso", "blue") or not slug:
+        if look not in KITS or not slug:   # Isometric, Signal or Sketch Screens (owner, 2026-11-28: Make video in Sketch failed)
             raise AgentError(f"cannot redraw this script in the {look} look", fatal=True)
         ep = voice_desk._root(ctx.ws) / "episodes" / slug
         try:
