@@ -10,6 +10,7 @@
 Run it after `scripts/stitch_sync.py` or after adding a class or icon to the Studio. Needs node/npm and internet (the
 build only; the Studio itself never goes online). Extra icons the JS uses beyond the Stitch screens: design/icons-extra.txt.
 """
+import hashlib
 import re
 import subprocess
 import sys
@@ -55,7 +56,9 @@ def fonts():
     for fam in families:
         css = fetch("https://fonts.googleapis.com/css2?" + fam + "&display=block")
         for url in sorted(set(re.findall(r"url\((https://[^)]+)\)", css))):
-            name = re.sub(r"[^a-z0-9]+", "-", urllib.parse.urlparse(url).path.lower()).strip("-")[-40:] + ".woff2"
+            # the full URL names the file: Google now serves every font from one path (/l/font?kit=...), so the path alone made every
+            # family overwrite the same file (2026-11-26: the Geist text was drawn with the icon font)
+            name = re.sub(r"[^a-z0-9]+", "-", fam.split(":")[0].split("=")[1].lower()) + "-" + hashlib.sha1(url.encode()).hexdigest()[:12] + ".woff2"
             (STATIC / "fonts" / name).write_bytes(fetch(url, binary=True))
             css = css.replace(url, f"/static/fonts/{name}")
         css_out.append(re.sub(r"/\*.*?\*/", "", css, flags=re.S).strip())
