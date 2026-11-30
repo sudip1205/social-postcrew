@@ -271,6 +271,29 @@ class ThreeDLookTests(unittest.TestCase):
             self.assertEqual((out["title"], out["style"], out["scene_count"], out["words"]), ("Database Scaling", "iso", 3, 168))
             self.assertEqual(w.validate(ctx, out), [])
 
+    def test_a_long_video_with_sketch_ticked_is_drawn_in_isometric_and_a_retry_keeps_the_episode(self):
+        # owner, 2026-11-29: the long Redis script failed 4 times; Sketch Screens is vertical only, and each retry rewrote everything
+        from postcrew import factory_styles as fs
+        with TempWorkspace() as ws, tempfile.TemporaryDirectory() as d:
+            fs.save(ws, ["sketch"])
+            root = Path(d); ep = root / "episodes" / "2026-11-29-redis"; ep.mkdir(parents=True)
+            for f in ("script.json", "youtube.json", "explainer.js"):
+                (ep / f).write_text("{}")
+            ctx = mock.Mock(ws=ws, cfg={}, day="2026-11-29", cat={"label": "Long", "brief": "b", "format": "long"}, video={"format": "long"},
+                            outputs={"topic": {"topic": "Redis"}}, options={})
+            w = shorts.ShortsWriter()
+            with mock.patch.object(w, "_plan_iso", return_value={}) as plan, mock.patch("postcrew.agents.shorts.slug_for", return_value="2026-11-29-redis"):
+                w._write(ctx, root, ["fix beat 3"], retry=True)
+            self.assertEqual(plan.call_args.kwargs.get("look", "iso"), "iso")
+            self.assertTrue((ep / "script.json").exists())   # the retry fixes the last attempt's files
+            with mock.patch.object(w, "_plan_iso", return_value={}), mock.patch("postcrew.agents.shorts.slug_for", return_value="2026-11-29-redis"):
+                w._write(ctx, root, None)
+            self.assertFalse((ep / "script.json").exists())   # a fresh write starts clean
+            ctx.cat = {"label": "Short", "brief": "b", "format": "short"}; ctx.video = {"format": "short"}
+            with mock.patch.object(w, "_plan_iso", return_value={}) as plan, mock.patch("postcrew.agents.shorts.slug_for", return_value="2026-11-29-redis"):
+                w._write(ctx, root, None)
+            self.assertEqual(plan.call_args.kwargs.get("look"), "sketch")   # a Short stays in Sketch Screens
+
     def test_signal_alone_is_written_for_the_tech_glow_engine(self):
         from postcrew import factory_styles as fs
         with TempWorkspace() as ws, tempfile.TemporaryDirectory() as d:

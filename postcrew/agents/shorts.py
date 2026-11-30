@@ -235,20 +235,26 @@ class ShortsWriter(Agent):
             if kept:
                 return kept
         notes = [str(n) for n in (ctx.options or {}).get("notes") or []]   # Factory > Plans > Write again, with your notes
-        out = self._write(ctx, root, (list(guidance or []) + notes) or guidance)
+        out = self._write(ctx, root, (list(guidance or []) + notes) or guidance, retry=bool(guidance))
         apply_plan_tags(ctx, out)
         voice_desk.record(ctx, out)
         return out
 
-    def _write(self, ctx, root, guidance):
+    def _write(self, ctx, root, guidance, retry=False):
         topic = ctx.outputs.get("topic") or {}
         subject = topic.get("topic") or ""
         slug = slug_for(ctx.day, subject or ctx.cat["label"])
         ep = root / "episodes" / slug
-        if ep.exists() and not (ctx.options or {}).get("keep_episode"):
+        # a retry FIXES the episode the last attempt wrote (the check's problems), it does not start again (owner, 2026-11-29: the long
+        # Redis script failed 4 times, each attempt rewriting everything and breaking new beats)
+        if ep.exists() and not retry and not (ctx.options or {}).get("keep_episode"):
             shutil.rmtree(ep / "build", ignore_errors=True)
             for f in ("script.json", "youtube.json"):
                 (ep / f).unlink(missing_ok=True)
+        fmt = (ctx.cat.get("format") or (ctx.video or {}).get("format") or "short") if hasattr(ctx, "cat") else "short"
+        if fmt == "long" and factory_styles.is_sketch(factory_styles.ticked(ctx.ws)):
+            # Sketch Screens is a vertical look (one tall 1080-wide world): a 16:9 long video is drawn in Isometric, which has a 16:9 layout
+            return self._plan_iso(ctx, root, ep, slug, subject, topic, guidance)
         if factory_styles.is_iso(factory_styles.ticked(ctx.ws)):   # Isometric Pastel: Claude writes the animation (owner, 2026-11-14)
             return self._plan_iso(ctx, root, ep, slug, subject, topic, guidance)
         if factory_styles.is_sketch(factory_styles.ticked(ctx.ws)):   # Sketch Screens (owner, 2026-11-26: realism, hand-drawn, real screens)
