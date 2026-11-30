@@ -3,7 +3,7 @@
 This file is the ONLY source of rules for planning and writing videos. The agents read it on every run; nothing in their code adds rules
 of its own. Change a rule here and the next plan or script follows it. Each rule says when and why the owner asked for it.
 
-The file has three parts. Plans get "Plan rules" and "YouTube tags". Scripts get "Script rules" and "YouTube tags".
+The file has four parts. Plans get "Plan rules", "Titles" and "YouTube tags". Scripts get "Script rules", "Titles" and "YouTube tags".
 
 <!-- part: plan -->
 # Plan rules
@@ -119,6 +119,32 @@ Only when the look is Sketch Screens (script.json "style": "sketch"); its kit gu
 ## S9. Check before done
 Run the storyboard check, fix every problem it lists, then look at the storyboard and fix every panel that is empty, cramped, unreadable,
 off-screen or not clearly about its line. Repeat until both are clean.
+<!-- end -->
+
+<!-- part: titles -->
+# Titles (owner, 2026-11-29: "catchy or controversial titles can bring more people ... a title makes people click and does not
+# necessarily explain the entire video")
+The title's only job is to make the right viewer click. It sells the question, not the answer: never a summary of the video and never
+"X explained", "Introduction to X", "How X works", "What is X" or "X in 60 seconds".
+1. Open a curiosity gap: a surprising fact, a bold claim or a "why" the viewer can't answer yet. The video answers it.
+   Good: "Your Game Is Lying to You About Lag". Bad: "How Multiplayer Games Handle Network Latency".
+2. Pick one of these shapes:
+   - the bold or contrarian claim: "Kubernetes Doesn't Actually Route Your Request", "Your Database Index Is Making It Slower";
+   - the hidden truth: "The Lie Every Loading Bar Tells You";
+   - the mistake: "Why Retrying Can Take Your Whole System Down";
+   - the surprising number: "Google Answers in 0.2 s. Here's the Trick";
+   - the "you" moment: "You Fired First. So Why Did You Lose?";
+   - the challenge: "90% of Developers Get This Wrong".
+3. Controversial is fine; false is not. Every claim in the title must be true, and the video must show why, by the end at the latest.
+   No made-up numbers, no promise the video does not keep, no shock words about people or companies, no all-caps sentences, at most
+   one "!" or "?". A misleading title loses viewers fast, and YouTube then shows the video to fewer people.
+4. Short and front-loaded: 30 to 60 characters, the hook in the first 4-5 words (phones cut the rest).
+5. One searchable word where it fits naturally (the topic's name or the thing the viewer knows: "WiFi", "Netflix", "lag",
+   "database"), so search still finds it; the tags and the description carry the rest of the search terms.
+6. Title, thumbnail and beat 1 tell one story: the title asks, the first line pulls the viewer in with the same moment (S1), and the
+   video pays it off.
+7. Think of 5 titles of different shapes and keep the one a stranger scrolling past would most likely click and that is still true.
+   In youtube.json also list the other 4 as "title_options", so the owner can swap one in.
 <!-- end -->
 
 <!-- part: tags -->

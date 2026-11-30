@@ -14,7 +14,7 @@ def parts():
 
 
 def text(*names):
-    """The named parts ("plan", "script", "tags"), as one block the agent follows."""
+    """The named parts ("plan", "script", "titles", "tags"), as one block the agent follows."""
     p = parts()
     missing = [n for n in names if n not in p]
     if missing:
@@ -24,8 +24,8 @@ def text(*names):
 
 
 def plan():
-    return text("plan", "tags")
+    return text("plan", "titles", "tags")
 
 
 def script():
-    return text("script", "tags")
+    return text("script", "titles", "tags")
