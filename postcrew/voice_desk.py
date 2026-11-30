@@ -122,8 +122,65 @@ def _sentences(text):
 def speakable(text):
     """A colon the voice would run straight through becomes a full stop, so it pauses there (owner, 2026-11-21: "use ; or full stop,
     because : is not stopping on voice"). Times and ratios (10:30, 2:1) are kept."""
-    out = re.sub(r"(?<!\d)\s*:\s*(?!\d)(\S?)", lambda m: ". " + m.group(1).upper(), str(text or ""))
+    out = re.sub(r"(?<!\d)\s*:\s*(?!\d)(\S?)", lambda m: ". " + m.group(1).upper(), say_numbers(str(text or "")))
     return re.sub(r"[ \t]{2,}", " ", re.sub(r"\.\s*\.", ".", out)).strip()
+
+
+# numbers in words (owner, 2026-11-30: "it does not pronounce numbers correctly": dip_puck said "16384" as "16's 384" and "11058" as
+# "158"). The rules file asks the writer to spell numbers out; this catches any digits left before they reach the voice.
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+_BIG = [(10 ** 12, "trillion"), (10 ** 9, "billion"), (10 ** 6, "million"), (1000, "thousand"), (100, "hundred")]
+_ORD = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth", "nine": "ninth", "twelve": "twelfth"}
+
+
+def number_words(n):
+    """A whole number in words: 16384 -> "sixteen thousand three hundred eighty-four"."""
+    n = int(n)
+    if n < 0:
+        return "minus " + number_words(-n)
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("-" + _ONES[n % 10] if n % 10 else "")
+    for size, name in _BIG:
+        if n >= size:
+            rest = n % size
+            return number_words(n // size) + " " + name + (" " + number_words(rest) if rest else "")
+    return str(n)
+
+
+def _ordinal(n):
+    w = number_words(n)
+    head, _, last = w.rpartition(" ") if " " in w else ("", "", w)
+    pre, dash, tail = last.rpartition("-")
+    tail = _ORD.get(tail) or (tail[:-1] + "ieth" if tail.endswith("y") else tail + "th")
+    return ((head + " ") if head else "") + pre + dash + tail
+
+
+def _num(tok):
+    tok = tok.replace(",", "")
+    if "." in tok:
+        whole, frac = tok.split(".", 1)
+        return number_words(whole or 0) + " point " + " ".join(_ONES[int(d)] for d in frac)
+    return number_words(tok)
+
+
+def say_numbers(text):
+    """Digits the voice would misread become words: 16,384 -> sixteen thousand ...; 0.2 -> zero point two; 5% -> five percent;
+    0-5460 -> zero to five thousand ...; 3rd -> third; $5 -> five dollars. Times and ratios (10:30, 2:1) and digits glued to letters
+    (CRC16, IPv4) are left alone."""
+    t = str(text or "")
+    N = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+    t = re.sub(rf"(?<![\w:.$])({N})\s*[-\u2013]\s*({N})(?![\w:])", lambda m: f"{m.group(1)} to {m.group(2)}", t)   # ranges
+    t = re.sub(r"(?<![\w:])(\d+)(st|nd|rd|th)\b", lambda m: _ordinal(int(m.group(1))), t)
+    t = re.sub(rf"\$({N})(?![\w:])", lambda m: _num(m.group(1)) + " dollars", t)
+    t = re.sub(rf"(?<![\w:.])({N})\s*%", lambda m: _num(m.group(1)) + " percent", t)
+    t = re.sub(rf"(?<![\w:.])({N})\+", lambda m: _num(m.group(1)) + " plus", t)
+    units = {"ms": "milliseconds", "s": "seconds", "sec": "seconds", "min": "minutes", "h": "hours", "KB": "kilobytes", "MB": "megabytes",
+             "GB": "gigabytes", "TB": "terabytes", "Gbps": "gigabits per second", "Mbps": "megabits per second", "GHz": "gigahertz"}
+    t = re.sub(rf"(?<![\w:.])({N})\s?({'|'.join(units)})\b", lambda m: _num(m.group(1)) + " " + (units[m.group(2)][:-1] if m.group(1) == "1" else units[m.group(2)]), t)
+    return re.sub(rf"(?<![\w:.])({N})(?![\w:]|\.\d)", lambda m: _num(m.group(1)), t)
 
 
 tokens = lambda text: [t for t, _ in voice_clean.tokens(text)]   # kept for callers of the old helper
@@ -846,13 +903,54 @@ def vd_busy(slug):
     return bool(j and j.get("done") is None)
 
 
+# a little faster than the model's own pace (owner, 2026-11-30: "make the voice dip_puck a little faster"); feedback can still change it
+AI_SPEED = {"dip_puck": 1.1}
+
+
+def _cut_fillers(cfg, clips, tmpd):
+    """Cut the "um"s, "uh"s and "hmm"s a trained voice sometimes makes up (owner, 2026-11-30: "remove all fillers"): Whisper hears every
+    new clip word by word as said (one model load for all), every filler it hears is cut out, and the clip's word times shrink with it.
+    Without Whisper the clips stay as they are."""
+    if not clips:
+        return 0
+    try:
+        heard = _whisper(cfg, ["--many"] + [str(c) for c, _ in clips]) or {}
+    except Exception:
+        return 0
+    n = 0
+    for clip, wj in clips:
+        cuts = [(max(0.0, w["s"] - 0.03), w["e"] + 0.03) for w in heard.get(str(clip)) or [] if _tok(w["w"]) in voice_clean.FILLERS]
+        secs = _secs(clip) or 0
+        if not cuts or not secs:
+            continue
+        keep, at = [], 0.0
+        for a, b in sorted(cuts):
+            if a > at + 0.02:
+                keep.append((at, a))
+            at = max(at, b)
+        if secs > at + 0.02:
+            keep.append((at, secs))
+        if not keep:
+            continue
+        out = tmpd / (clip.stem + "-clean.wav")
+        filt = "".join(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(0.0, b - a - 0.008):.3f}:d=0.008[k{j}];"
+                       for j, (a, b) in enumerate(keep))
+        filt += "".join(f"[k{j}]" for j in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1[o]"
+        _ffmpeg("-i", str(clip), "-filter_complex", filt, "-map", "[o]", "-c:a", "pcm_s16le", str(out))
+        k = (_secs(out) or secs) / secs
+        shutil.move(str(out), str(clip))
+        _write(wj, [{**w, "s": round(w["s"] * k, 3), "e": round(w["e"] * k, 3)} for w in (_read(wj, None) or [])])
+        n += len(cuts)
+    return n
+
+
 def _generate(ws, ep, voice, feedback, prev, redo):
     cfg = _cfg(ws)
     try:
         script = _read(ep / "script.json", {})
         texts = lines(script)
         ai = dict(prev or {})
-        ai.setdefault("speed", 1.0)
+        ai.setdefault("speed", AI_SPEED.get(voice, 1.0))
         ai.setdefault("pause", 0.35)
         ai.setdefault("say", {})
         ai.setdefault("feedback", [])
@@ -876,7 +974,7 @@ def _generate(ws, ep, voice, feedback, prev, redo):
         tmpd = take / "tmp-ai"
         shutil.rmtree(tmpd, ignore_errors=True)
         tmpd.mkdir()
-        allf = []
+        allf, made = [], []
         for i, text in enumerate(texts):
             clip = staged / f"scene{i}.wav"
             outro = _root(ws) / "assets" / "voice" / "outro.wav"
@@ -901,7 +999,9 @@ def _generate(ws, ep, voice, feedback, prev, redo):
                     parts[-1] = (parts[-1][0], 0)
                 _join(parts, clip, tmpd)
                 _write(staged / f"scene{i}.words.json", words)
+                made.append(i)
             allf.append((clip, LINE_GAP))
+        _cut_fillers(cfg, [(staged / f"scene{i}.wav", staged / f"scene{i}.words.json") for i in made], tmpd)
         _join(allf, take / "take-ai.wav", tmpd)
         shutil.rmtree(tmpd, ignore_errors=True)
         ai.update(voice=voice, made=time.time(), redone=sorted(i + 1 for i in redo_lines) if len(redo_lines) < len(texts) else [],

@@ -78,6 +78,19 @@ Never put a colon (:) in anything the voice reads (beats' "say", scene text): th
 semicolon: "Worst case: 100 drops" -> "Worst case. 100 drops."; "Strategy one: walk up" -> "Strategy one. Walk up." Clock times and ratios
 are written in words ("ten thirty", "two to one").
 
+## S5b. Numbers in words (owner, 2026-11-30: "it does not pronounce numbers correctly")
+In everything the voice reads (beats' "say"), write every number in words, the way a person says it out loud: "sixteen thousand three
+hundred eighty-four slots" (not 16384), "zero to five thousand four hundred sixty", "fifty milliseconds", "one hundred thousand
+commands a second", "about one in a million", "two point four gigahertz", "the third replica". Version numbers and names keep their
+form when they are read as names ("IPv4" -> "I P v four", "CRC16" -> "C R C sixteen", "HTTP/2" -> "H T T P two"). Pictures and on-screen
+labels keep the digits (16384 on screen, "sixteen thousand three hundred eighty-four" in the narration); key numbers still appear on
+screen (S6).
+
+## S5c. No filler words (owner, 2026-11-30: "remove all fillers")
+Every word in the narration carries meaning. Never write fillers or verbal tics: "so", "well", "basically", "actually", "just",
+"really", "you know", "okay", "right?", "kind of", "sort of", "let's see", "now," at the start of a beat, "here's the thing", "as you
+can see", "pretty much". Start each beat with its point.
+
 ## S6. Pictures (every animated look)
 - Draw the real thing for the topic (servers, packets, queues, people, phones), big: the hero objects fill 60-75% of the frame width. Not
   generic props. Most beats show an object; no beat is an empty frame.
