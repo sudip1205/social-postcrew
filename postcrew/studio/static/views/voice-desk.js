@@ -205,7 +205,7 @@ function vdDetail(p) {
       </div>` : ""}
       <div class="flex flex-wrap gap-2 mt-3">
         ${editing ? button("primary", "save", "Save lines", `data-vd-save="${ep.slug}"`) + button("secondary", "close", "Cancel", `data-vd-cancel="${ep.slug}"`)
-          : button("secondary", "edit", "Edit lines", `data-vd-edit="${ep.slug}"`)
+          : button("secondary", "edit", "Edit lines", `data-vd-lines="${ep.slug}"`)
             + (scriptOk ? button("secondary", "undo", "Take approval back", `data-vd-unapprove="${ep.slug}"`) : button("approve", "check", "Approve script", `data-vd-approve="${ep.slug}"`))}
       </div>
     </div>
@@ -276,8 +276,10 @@ function vdWire(root) {
     go(() => post("/api/factory-plans/script", { id, instructions: instr }), "Writing the script. It appears here when it is written.");
   }));
   root.querySelectorAll("[data-vd-remove],[data-vd-remove-ep]").forEach(b => b.addEventListener("click", () => {
-    if (b.dataset.armed !== "1") {   // no browser dialogs: a second click confirms
-      b.dataset.armed = "1"; b.querySelector("span:last-child").textContent = "Click again to delete";
+    // no browser dialogs: a second click confirms, but not a double-click (owner, 2026-11-30: a plan was deleted by accident)
+    if (b.dataset.armed === "1" && Date.now() - Number(b.dataset.armedAt || 0) < 1000) return;
+    if (b.dataset.armed !== "1") {
+      b.dataset.armed = "1"; b.dataset.armedAt = String(Date.now()); b.querySelector("span:last-child").textContent = "Click again to delete";
       setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.querySelector("span:last-child").textContent = "Delete"; } }, 4000);
       return;
     }
@@ -299,7 +301,8 @@ function vdWire(root) {
     const n = ep.lines.length - (ep.outro ? 1 : 0), lines = ep.lines.slice(0, n); lines[0] = ep.hook_options[+b.dataset.k];
     go(() => post("/api/voice-desk/lines", { slug: ep.slug, lines }), "Catch line changed. Approve the script again when it reads right.");
   }));
-    root.querySelectorAll("[data-vd-edit]").forEach(b => b.addEventListener("click", () => { VD_EDIT.add(b.dataset.vdEdit); vdDraw(); }));
+    // its own attribute: "Edit lines" must never open Edit video (owner, 2026-11-30: the voice is not approved yet)
+    root.querySelectorAll("[data-vd-lines]").forEach(b => b.addEventListener("click", () => { VD_EDIT.add(b.dataset.vdLines); vdDraw(); }));
   root.querySelectorAll("[data-vd-cancel]").forEach(b => b.addEventListener("click", () => { VD_EDIT.delete(b.dataset.vdCancel); vdDraw(); }));
   root.querySelectorAll("[data-vd-save]").forEach(b => b.addEventListener("click", () => {
     const slug = b.dataset.vdSave, lines = [...b.closest(".rounded-lg").querySelectorAll("[data-vd-line]")].map(t => t.value);

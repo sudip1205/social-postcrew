@@ -104,7 +104,11 @@ can see", "pretty much". Start each beat with its point.
 ## S7. Labels (owner, 2026-11-22: texts were blocking each other while big parts of the screen stayed empty)
 EVERY object that has a name (server, load balancer, database, queue, cache, person, phone...) has it printed ON itself:
 nameOn(ctx, P, [x, y, z, w, d, h], 'Server 1', {face: 'side'|'front'|'top'|'round'}) right after drawing it, on a face the viewer sees,
-the object big enough for 26 px text; an inset plate in the face's perspective, no arrow, it never floats. Only states and values (down,
+the object big enough for 26 px text; an inset plate in the face's perspective, no arrow, it never floats. When the object IS a real product (Redis, PostgreSQL, MySQL, MongoDB, Kafka, RabbitMQ, Nginx, Docker, Kubernetes,
+Elasticsearch, AWS, S3, DynamoDB, GitHub, Python, Java...), add its real logo: nameOn(..., 'Redis', {face, logo: 'redis'}) puts the logo
+before the name on the same plate (owner, 2026-11-30: "use real icons for redis, postgres and other technical stuff"); a generic
+database the video does not name is drawn as PostgreSQL with logo 'postgres'. logo(ctx, x, y, size, 'redis') draws one anywhere (the
+Sketch Screens look too); the names it knows are in styles/iso-pastel/logos.js. Never draw a logo for a product the video is not about. Only states and values (down,
 100% load, a counter) float, with label(ctx, P(x, y, z), text, {k, dot, bg, col, sub, fs}), the point ON the object: the shell puts the
 label in free space and draws an arrow to the object, and the label keeps that place for its whole life; so never draw a later card where
 a label sits. Never place two chips, pills or cards on the same spot, never a chip on the header or the captions, never a card over a
