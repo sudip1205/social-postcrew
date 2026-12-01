@@ -28,4 +28,20 @@ def plan():
 
 
 def script():
-    return text("script", "titles", "tags")
+    """Everything one writer of the whole episode follows: the words, the pictures, the title and the tags."""
+    return text("script", "pictures", "titles", "tags")
+
+
+def words():
+    """The narration writer (agents/narration.py): the words only."""
+    return text("script")
+
+
+def editor():
+    """The script editor's pass over the narration (owner, 2026-12-01: "the script is very robotic")."""
+    return text("editor", "script")
+
+
+def pictures():
+    """The drawing step, which gets finished words: pictures, title and tags."""
+    return text("pictures", "titles", "tags")

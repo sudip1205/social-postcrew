@@ -295,6 +295,20 @@ class ShortsWriter(Agent):
                 "kind": script.get("kind") or "", "style": script.get("style") or "", "code_scenes": sum(1 for sc in script.get("scenes") or [] if sc.get("type") in CODE_SCENES),
                 "story_problems": story_problems(script), "ticked": factory_styles.ticked(ctx.ws)}
 
+    def _narration(self, ctx, topic, subject, guidance):
+        """The spoken words of a Short, written and edited on their own before anything is drawn (agents/narration.py)."""
+        from . import narration
+        notes = [str(g) for g in guidance or []]
+        about = narration.brief(topic, subject or ctx.cat.get("label", ""), topic.get("owner_plan"), _recent(ctx), notes)
+        about += f"\nCategory: {ctx.cat['label']}: {ctx.cat.get('brief', '')}" if getattr(ctx, "cat", None) else ""
+        told = narration.write(lambda system, prompt, schema: self.ask(ctx, system, prompt, schema), about, SHORT_MIN_WORDS_ISO,
+                               SHORT_MAX_WORDS_ISO, log=lambda m: ctx.run.event(self.id, "narration", m))
+        if told["problems"]:
+            ctx.run.event(self.id, "warning", "narration: " + "; ".join(told["problems"])[:600], level="warning")
+        if not told["beats"]:
+            raise AgentError("the narration writer returned no beats")
+        return told
+
     def _claude(self, ctx, prompt, tools, cwd, add_dirs=()):
         """One Claude Code session (the agent's model and budget from Settings): writes files with the given tools, answers DONE."""
         s = agent_settings(ctx.cfg, self.id)
@@ -405,23 +419,39 @@ class ShortsWriter(Agent):
             for f in ("script.json", "explainer.js", "youtube.json"):
                 (ep / f).unlink(missing_ok=True)
         check_cmd = "node ../../pipeline/make-iso.mjs . --check"
+        # the words first, on their own (owner, 2026-12-01: "Again the new script is very robotic ... Rewrite the script writing agent")
+        words_first = not long and not fixing
+        if words_first:
+            told = self._narration(ctx, topic, subject, guidance)
+            (ep / "script.json").write_text(json.dumps(dict({"style": look, "topic": subject, "format": "short"},
+                                                            **({"variant": variant} if look == "iso" and variant and variant != "auto" else {}),
+                                                            hook_options=told["hook_options"], beats=told["beats"]),
+                                                       ensure_ascii=False, indent=2) + "\n")
+            says = [b["say"] for b in told["beats"]]
+        else:
+            says = None
         prompt = "\n".join(x for x in [
             f"Make the next YouTube {'long video' if long else 'Short'} for this channel in the {name} look. You are in its episode folder.",
+            (f"THE WORDS ARE WRITTEN. script.json already has the narration: {len(says or [])} beats, each with \"say\" (the words, FIXED: never "
+             f"change, add, remove, merge or reorder a beat or a word of it) and \"picture\" (what the viewer sees while it is said). Your job is "
+             f"the pictures: draw explainer.js, one panel per beat, showing exactly what each line points at (\"this piece\", \"pad one\"), and "
+             f"write youtube.json. Add \"style\" and \"variant\" to script.json if missing; touch nothing else in it.") if says else "",
             f"Topic: {subject}" if subject else "Pick a fresh topic for the category below (not one of the recent videos).",
             f"Angle: {topic.get('angle')}" if topic.get("angle") and topic.get("angle") != subject else "",
             f"Category: {ctx.cat['label']}: {ctx.cat.get('brief', '')}",
             ("Owner's plan for this video:\n" + json.dumps(topic["owner_plan"], ensure_ascii=False, indent=1)) if topic.get("owner_plan") else "",
             ("Recent videos (do not repeat): " + "; ".join(_recent(ctx))) if _recent(ctx) else "",
             "",
-            f"Format: {'16:9 long video (1920x1080)' if long else '9:16 Short (1080x1920, vertical)'}. Word budget (hard): at most {budget} spoken words"
-            + ("" if long else f" and at least {SHORT_MIN_WORDS_ISO}; aim for 215-240 words in 20-26 beats (about 100-110 s; owner, 2026-12-01: Shorts run 90-120 s), one idea explained properly (what it is, why it matters, how it works, a worked example)") + ". "
-            "The like / comment / share / subscribe outro is added after your last beat automatically: do not write one.",
+            (f"Format: {'16:9 long video (1920x1080)' if long else '9:16 Short (1080x1920, vertical)'}. Word budget (hard): at most {budget} spoken words"
+             + ("" if long else f" and at least {SHORT_MIN_WORDS_ISO}; aim for 215-240 words in 20-26 beats (about 100-110 s; owner, 2026-12-01: Shorts run 90-120 s), one idea explained properly (what it is, why it matters, how it works, a worked example)") + ". "
+             "The like / comment / share / subscribe outro is added after your last beat automatically: do not write one.") if not says else
+            "Format: 9:16 Short (1080x1920, vertical).",
             (f"Read {kit}/STYLE.md (the kit and how to use it, below), then the sample episode {kit}/example/ (script.json, explainer.js, "
-             f"storyboard.png): match its look, motion and camera; change only the topic. {kit}/kit.js has every drawing helper "
+             f"storyboard.png): match its look, motion and camera (the pictures only; never its words). {kit}/kit.js has every drawing helper "
              f"(SKETCH.person, phone, laptop, monitor, server, vscode, terminal, browser, game, chat, notif, panel, wire, packet, stamp, camera)."
              if look == "sketch" else
              (            f"Read {kit}/STYLE.md (the rules, below), then the owner's published Shorts in {root}/styles/iso-pastel/examples/channel/ and examples/database-scaling/ ("
-            f"match their structure and timing exactly{', in the Tech Glow look instead of pastel' if look == 'blue' else ', and their look'}; change only the topic) "
+            f"match their pictures, motion and camera{', in the Tech Glow look instead of pastel' if look == 'blue' else ', and their look'}; never copy their words) "
             f"and {kit}/reference.js (the style itself). "
             + (f"THE BLUE LOOK'S REFERENCE is the owner's published Short in {kit}/examples/binary-search/ (README.md, frames.png, explainer.js): match its look, "
                f"and show the idea as glowing glass 3D objects with {kit}/glow3d.js (iso3d, floor3d, bars3d, prism3d, cyl3d, stack3d, link3d, label3d) "
@@ -442,7 +472,7 @@ class ShortsWriter(Agent):
             ("\nThe files are already written. Do NOT start over: edit them only where needed to fix these problems, then check again:\n- "
              + "\n- ".join(guidance)) if fixing else "",
             "",
-            rules.script(),
+            rules.pictures() if says or (fixing and not long) else rules.script(),
             "",
             f"=== STYLE.md (styles/{kit.name}) ===",
             (kit / "STYLE.md").read_text(),
@@ -453,6 +483,11 @@ class ShortsWriter(Agent):
             script = json.loads((ep / "script.json").read_text())
         except (OSError, ValueError) as e:
             raise AgentError(f"youtube.json or script.json was not written correctly: {e}")
+        if says and [str(b.get("say") or "") for b in script.get("beats") or []] != says:   # the drawing step changed the words
+            ctx.run.event(self.id, "warning", "the drawing step changed the narration: the written words are put back", level="warning")
+            old = script.get("beats") or []
+            script["beats"] = [dict(old[i] if i < len(old) else {}, say=s) for i, s in enumerate(says)]
+            (ep / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=2) + "\n")
         problems = iso_check(root, ep)
         beats = [b for b in (script.get("beats") or []) if str(b.get("say") or "").strip()]
         said = " ".join(str(b.get("say")) for b in beats)

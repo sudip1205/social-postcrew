@@ -266,7 +266,8 @@ class ThreeDLookTests(unittest.TestCase):
             ctx = mock.Mock(ws=ws, cfg={}, cat={"label": "Short", "brief": "b", "format": "short"}, video={"format": "short"})
             w = shorts.ShortsWriter()
             with mock.patch.object(w, "_claude", side_effect=fake_claude), mock.patch("postcrew.agents.shorts.skill_version", return_value={}), \
-                 mock.patch("postcrew.agents.shorts.iso_check", return_value=[]):
+                 mock.patch("postcrew.agents.shorts.iso_check", return_value=[]), \
+                 mock.patch.object(w, "_narration", return_value={"beats": [{"say": "One app, one database. Why does it crash?"}, {"say": "One app, one database. " * 26}, {"say": "Then it slows down. " * 26}], "hook_options": ["One", "Two", "Three"]}):
                 out = w._plan_iso(ctx, root, ep, "e1", "Database Scaling", {"angle": "one to many"})
             self.assertEqual((out["title"], out["style"], out["scene_count"], out["words"]), ("Database Scaling", "iso", 3, 216))
             self.assertEqual(w.validate(ctx, out), [])
@@ -314,7 +315,8 @@ class ThreeDLookTests(unittest.TestCase):
             ctx = mock.Mock(ws=ws, cfg={}, cat={"label": "Short", "brief": "b", "format": "short"}, video={"format": "short"})
             w = shorts.ShortsWriter()
             with mock.patch.object(w, "_claude", side_effect=fake_claude), mock.patch("postcrew.agents.shorts.skill_version", return_value={}), \
-                 mock.patch("postcrew.agents.shorts.iso_check", return_value=[]):
+                 mock.patch("postcrew.agents.shorts.iso_check", return_value=[]), \
+                 mock.patch.object(w, "_narration", return_value={"beats": [{"say": "Find one number in a million?"}, {"say": "Binary search halves the range. " * 40}], "hook_options": ["One", "Two", "Three"]}):
                 out = w._plan_iso(ctx, root, ep, "e1", "Binary Search", {}, look="blue")
             self.assertEqual((out["look"], out["ticked"]), ("blue", ["signal"]))
             self.assertEqual(w.validate(ctx, out), [])
@@ -345,4 +347,4 @@ class HookTests(unittest.TestCase):
         self.assertTrue(shorts.hook_problems({"beats": [{"say": "You hit Back. How?"}]}))
 
     def test_every_look_gets_the_opening_rule(self):
-        self.assertIn("CATCH LINE", shorts.rules.script())
+        self.assertIn("Who is talking", shorts.rules.script())

@@ -35,8 +35,8 @@ class NumbersTests(unittest.TestCase):
         self.assertEqual(vd.number_words(11058), "eleven thousand fifty-eight")
 
     def test_the_rules_file_asks_for_numbers_in_words_and_no_fillers(self):
-        self.assertIn("Numbers in words", rules.script())
-        self.assertIn("No filler words", rules.script())
+        self.assertIn("Every number in words", rules.words())
+        self.assertIn("No empty tics", rules.words())
 
 
 class VoiceTests(unittest.TestCase):

@@ -3,7 +3,8 @@
 This file is the ONLY source of rules for planning and writing videos. The agents read it on every run; nothing in their code adds rules
 of its own. Change a rule here and the next plan or script follows it. Each rule says when and why the owner asked for it.
 
-The file has four parts. Plans get "Plan rules", "Titles" and "YouTube tags". Scripts get "Script rules", "Titles" and "YouTube tags".
+The file has six parts. Plans get "Plan rules", "Titles" and "YouTube tags". The script writer gets "Script rules" (the words), the
+script editor "The script editor", and the drawing step "Picture rules", "Titles" and "YouTube tags".
 
 <!-- part: plan -->
 # Plan rules
@@ -21,7 +22,7 @@ the viewer will be able to explain step by step.
 
 ## P3. What a Short is (length: owner, 2026-12-01: "increase the time of shorts from 90-120 sec ... cover more details in a human way")
 A vertical explainer of 90 to 120 seconds about ONE thing: what it is and how it works, told like a person explaining it to a friend
-(S0). Hook with a concrete moment and a wrong guess, set up the problem with a picture, walk one example where it works and one where it
+(Script rules S1). Hook with a concrete moment and a wrong guess, set up the problem with a picture, walk one example where it works and one where it
 fails, try the obvious ideas and show why they break, then the real idea, run it step by step, and its cost. Leave no step for the viewer
 to guess. Never interview advice.
 
@@ -33,133 +34,125 @@ No code, except an algorithm problem. Never interview advice.
 <!-- end -->
 
 <!-- part: script -->
-# Script rules
+# Script rules (the words; rewritten 2026-12-01)
 
-## S0. Talk like a person, explain everything (owner, 2026-12-01: "much more human than our script and explain all the aspect properly.
-## Did not just touch something and have others to guess ... the conversation is very interactive with frames")
-The model is a good teacher talking one-to-one over a picture, not a narrator reading a summary. The owner's two reference Shorts
-(LeetCode 55 "jump game" with a frog on lily pads, LeetCode 200 "number of islands" with a map) do this:
-1. Spoken, not written. Short sentences, contractions (it's, can't, you're), plain words. Ask the viewer and answer: "So it can't cross,
-   right? Wrong." "So how does it know which cells belong together?" Turns like "Now, you might think...", "Okay, so what if...",
-   "Also wrong.", "So here's the trick.", "Let's run it." are welcome; they are the conversation, not filler (S5c).
-2. Talk about what is on screen at that moment: "this piece bends like a snake", "these three cells are the second island", "pad one is
-   inside reach". Every line points at something the frame shows right then, and the frame changes with the line.
-3. Nothing is left to guess. Set up the rules of the problem completely (what each thing is, what is allowed, what counts), then walk a
-   concrete example step by step, every step said: "From the two, it can jump one pad or two. If it jumps one, it lands on the three."
-   Never "and so on", never skip from the start to the answer.
-4. Two examples: one where it works and one where it fails (or the tricky case), carried through the video.
-5. Before the real idea, try the obvious ideas out loud and break each with the example ("just take the biggest jump... stuck.", "what
-   if corners count too? ...the whole map turns into one island. Also wrong."). That is how the viewer learns WHY the idea is needed.
-6. Name the one idea and define it plainly, including what it is NOT: "Call it reach. The farthest pad the frog could get to so far. Not
-   where it is, only how far it could go."
-7. Run it: a full dry run on both examples, short lines in step with the picture ("Pad zero is a two. Zero plus two is two. Reach is
-   two."). Then the cost or limit in plain words (time and space for an algorithm; the trade-off for a system).
-8. Close simply ("And that's about it.") before the channel's outro. No "you're not ready for interviews", no exam pressure, no hype.
-9. Read every beat out loud before you finish: would a teacher say exactly this to a friend sitting next to them? If a beat is a heading
-   or a note ("The trick.", "Shuffle.", "The cost.", "Storage."), a command with nobody doing it ("Cut the file into chunks."), or a
-   term used before it was explained, rewrite it as a spoken sentence.
+The owner, 2026-12-01, three times: "much more human than our script and explain all the aspect properly. Did not just touch something
+and have others to guess ... the conversation is very interactive", "still the script is like more robotic", "again the new script is
+very robotic. not at all human." The old rules (catch line in 14 words, re-hook every 15 s, no filler words, 8-18 words a beat, cram
+the technical terms) made the writer pack notes. They are gone. What is left is one idea: a person talking.
 
-Robotic (2026-12-01, the owner rejected it) -> human:
-- "The trick. Send the job to the data, not the data to the job." -> "So Google flips it around. Instead of moving the pages to the
+## S1. Who is talking
+A friendly developer explaining one thing to one friend, sitting next to them, pointing at a drawing while they talk. Not a narrator,
+not an announcer, not a summary, not slides read aloud. Write it the way it would be SAID: you could read it out loud in one go and it
+would sound like you talking, not like you reading.
+
+How it sounds, from the owner's two reference Shorts (a frog on lily pads for "jump game", a map for "number of islands"):
+> The frog takes its biggest jump, lands on a zero, and it's stuck, so it can't cross, right? Wrong. ... You're given an array of
+> numbers. Every number is a lily pad. The frog starts on the first pad and the number tells it the longest jump it can make from
+> there. It can always jump shorter. ... From the two, the frog can jump one pad or two. If it jumps one, it lands on the three. And
+> from the three, it can jump three pads straight to the end. So the answer is true. So how does the code know if the frog can make
+> it without trying every path? ... Now, you might think, just take the biggest jump every time. ... The biggest jump from the two
+> lands on a zero. Stuck. ... Okay, so what if any zero means false? Also wrong. ... We keep just one number. Call it reach. Reach is
+> the farthest pad the frog could get to so far. Not where it is, only how far it could go.
+> ... This piece bends like a snake, but every cell touches the next one, so it's one island. These three cells are the second. ...
+> Think of pouring paint on one land cell. It spreads to the neighbors up, down, left and right, but only onto land.
+
+What makes it human:
+1. Whole spoken sentences: someone does something ("the frog jumps", "Google sends", "you click"). Contractions (it's, can't, you're,
+   that's). Plain words. A sentence can be short ("Stuck." "Also wrong.") when it lands a moment, never as a heading.
+2. It's a conversation: it asks what the viewer is wondering and answers it ("So how does it know...?", "right? Wrong.", "Now, you
+   might think...", "Okay, so what if...?"). Little words that carry the talk (so, now, okay, and, but, because) are welcome.
+3. It points at the picture: "this piece", "these three cells", "pad one", "that machine". The words and the picture move together.
+4. Nothing is skipped. Every thing is introduced before it is used, and every step of the example is said out loud. A term is named
+   only after the viewer has seen what it does ("Call it reach." "That's called the shuffle.").
+5. It tells a story with a small concrete example (two lines of text, five lily pads, one user and one server, real small numbers) and
+   carries that same example through the whole video.
+
+## S2. The shape of a Short (90 to 120 seconds)
+1. The hook: a concrete moment and the obvious guess, turned over ("...so it can't cross, right? Wrong."). Something anyone
+   understands without knowing the topic's name. Never start with the topic's name, a definition, "In this video", "Today" or
+   "Have you ever wondered".
+2. The setup: the problem in full with its picture. What each thing is, what's allowed, what counts as the answer.
+3. Example one, walked step by step to its answer.
+4. The question the viewer now has ("So how does it ... without ...?").
+5. Example two: the case where it breaks or gets tricky, walked the same way.
+6. The obvious ideas, tried out loud and broken on the examples, one by one ("Also wrong.").
+7. The real idea, named plainly, including what it is NOT. "So here's the trick."
+8. Run it on the example(s), one short line per step, in step with the picture.
+9. What it costs or where it stops working (time and space for an algorithm; the trade-off or failure for a system), in plain words.
+10. A simple close ("And that's about it.") or one easy question for the comments. The channel's recorded outro is added after the
+    last beat: never write like / comment / subscribe.
+Not every topic has every step: a system topic replaces "the obvious ideas" with "what you'd try first and why it breaks". Keep the
+order and the feeling.
+
+## S3. Technical depth, said like a person
+The viewer is a developer or CS student. Teach the real mechanism: the real parts and terms (each said in plain words the first time),
+the steps inside in the right order, real numbers where the topic has them, and one real limit or trade-off. But depth comes from
+walking the example slowly, not from packing terms into a line. Two well-explained ideas beat six named ones. Facts must be right:
+when unsure, leave it out. No interview pressure ("you're not ready for interviews"), no hype, no sales tone.
+
+## S4. No code unless asked (owner, 2026-11-22)
+Unless the owner's plan names a programming language or asks for code, the video shows no code, names no programming language and runs
+no simulation: pictures, tables and a little arithmetic. An algorithm problem the owner asked for may have one short code scene at the
+end, read by intent ("if the pad is past reach, return false").
+
+## S5. Length and beats (owner, 2026-12-01: "increase the time of shorts from 90-120 sec")
+- A Short runs 90 to 120 seconds: 215 to 240 spoken words (the code gives the exact budget). A long video follows its own plan rule.
+- Write the whole talk first as one piece, then cut it into beats where the picture changes: usually 20 to 26 beats, one to three
+  sentences each. Never shorten a sentence to fit a beat; split the beat instead.
+
+## S6. What the voice reads (owner, 2026-11-21 and 2026-11-30)
+- No colon in anything the voice reads: use a full stop. Clock times and ratios in words ("ten thirty", "two to one").
+- Every number in words, the way it is said ("sixty-four megabytes", "sixteen thousand three hundred eighty-four", "zero point two
+  seconds"). Names keep their form, spelled for the voice ("I P v four", "H T T P two"). On-screen labels keep digits.
+- No empty tics: "basically", "actually", "really", "you know", "kind of", "sort of", "pretty much", "as you can see",
+  "literally", "um".
+
+## S7. Before you hand it in, read it out loud
+Read the whole script aloud in your head as the friend from S1. Rewrite every line that sounds read instead of said:
+- a heading or a label as a sentence ("The trick.", "Shuffle.", "The cost.", "Storage. Google's is G F S.");
+- an order with nobody doing it ("Cut the file into chunks.", "Hash the word, divide, keep the remainder.");
+- a list of terms or a line that names something the viewer hasn't seen yet;
+- a jump: the viewer has to guess the step in between.
+Robotic -> human (from a script the owner rejected):
+- "The trick. Send the job to the data, not the data to the job." -> "So Google flips it around. Instead of bringing the pages to the
   program, it sends the program to the pages."
 - "Cut the file into sixty-four megabyte chunks, spread over cheap machines." -> "First, the data. One huge file gets cut into pieces
-  of sixty-four megabytes. Each piece is called a chunk."
+  of sixty-four megabytes. Each piece is called a chunk, and each chunk goes to a different machine."
 - "Shuffle. Equal words must meet on one machine." -> "But cat is on both machines, and neither one knows the full count. So the
-  pairs have to move. This step is called the shuffle."
+  pairs have to move, and every cat goes to the same machine. That's called the shuffle."
+- "Each chunk lives on three machines. A master remembers where." -> "Cheap machines break all the time. So every chunk is copied to
+  three machines, and one boss machine, the master, keeps a list of where each copy is."
+<!-- end -->
 
-A whole Short in this voice (MapReduce, 20 beats, about 250 words, about two minutes; one line = one beat):
-Google wants to count every word on the web. So it copies every page to one computer, right? Wrong.
-Copying billions of pages would take days. The network is the slow part.
-So Google flips it. It sends the program to the pages instead.
-First, the data. One huge file is cut into sixty-four megabyte pieces, called chunks.
-This machine holds chunk one. That one holds chunk two. Thousands of cheap machines.
-Cheap machines die. So every chunk is kept on three of them.
-Now the job. Say the web is just two lines. The cat sat. The cat ran.
-Each machine runs a tiny program on its own line. That's called map.
-Map writes a pair for every word. The, one. Cat, one. Sat, one.
-The other machine writes the, one. Cat, one. Ran, one.
-You might think each machine adds up its own words. But cat is on both.
-Neither machine knows the full count. Also wrong.
-So the pairs move, and every cat goes to one machine. That's the shuffle.
-The word becomes a number, a hash. The hash picks the machine.
-Same word, same hash, same machine.
-Now reduce. This machine gets cat, one, twice. Cat, two.
-That one gets the, two. Sat and ran stay at one. That's your count.
-Only tiny pairs crossed the network, never the pages.
-The cost? The shuffle still floods the network, and you wait for the very end.
-Great for a big nightly job, not for answers you need now. And that's about it.
+<!-- part: editor -->
+# The script editor (owner, 2026-12-01: "the script is very robotic. not at all human")
+You get a finished Short script, one line per beat. Your only job is to make it sound like a person talking to a friend (Script rules
+S1 and S7), without losing any fact or step:
+1. Read it aloud. Every line that sounds like notes, a heading, a slide, an order with nobody doing it, or a list of terms: rewrite it
+   as spoken sentences with a subject and a verb, contractions and plain words.
+2. Every step the viewer would have to guess: add it. Every term used before it was shown or explained: explain it first.
+3. Make it a conversation: the viewer's question asked and answered at least three times; "you" talks to the viewer; "this", "these",
+   "that one" point at the picture.
+4. Keep the order of the ideas, the example, the facts, the numbers in words and the length (215 to 240 words; one to three sentences
+   a beat). Never add hype, interview pressure, an outro, a colon or digits.
+Return the whole script again, every beat, improved.
+<!-- end -->
 
-## S1. Opening and retention (owner, 2026-11-17: "My video retention is bad")
-1. Beat 1 is a CATCH LINE of at most 20 words (one or two short spoken sentences, often a wrong guess turned over: "...so it can't
-   cross, right? Wrong."): a moment the viewer has seen or felt themselves (or a surprising number, or a mistake they
-   make) plus a question or surprise they now want answered. It must make sense to someone who has never heard the topic's name. Never
-   start with the topic's name, a definition, "In this video", "Today" or "Have you ever wondered".
-   Good: "You hit Back and the last page comes right back. How does your browser remember?"
-   Bad: "Your browser's Back button just worked. A plain linked list could not do that." (a claim nobody asked about)
-2. Beat 2 connects: talk to the viewer ("you", "your"), why it matters to them and where they will meet it, and open a loop (what they
-   will know by the end) that stays open until near the end.
-3. Then build up: the problem shown happening, the obvious first attempt and why it fails, then the idea, one step per beat. Re-hook
-   every 15-20 s with a turn ("But here's the problem...", "Now watch what happens when...", "This is the part most people get wrong").
-   Never three plain explaining beats in a row.
-4. Pay off: answer the hook's question explicitly, calling back to its words. End with the takeaway and an easy comment question (a
-   choice of two).
-5. Write 3 different catch lines of different kinds and put them in script.json as "hook_options" (the chosen one first). Read beat 1 as
-   a stranger scrolling past: would you stop, and would you understand it? If not, rewrite it.
+<!-- part: pictures -->
+# Picture rules (how the video is drawn; the words are already written)
 
-## S2. Technical depth (owner, 2026-11-26: "Script is not covering technical details of the topic")
-The viewer is a developer or CS student: teach the real mechanism, not only the idea. Every script must
-1. name the real parts and terms the topic uses (e.g. SYN, ACK, sequence number, TTL, kube-proxy, iptables rule, ClusterIP, B-tree page,
-   quorum) and define each one in a few words the first time it is said, with its picture on screen;
-2. walk through what actually happens inside, step by step in the right order, each step a beat;
-3. give concrete numbers where the topic has them (sizes, ports, timeouts, latencies, counts, Big-O, defaults) and keep them correct;
-4. show at least one real limit, cost, failure case or trade-off, and when to pick the alternative.
-An analogy may open a beat but never replaces the mechanism. Spend the words on technical content: no filler beats (no "stay for the
-catch", no "every app you trust works this way", no recap of what was just said). Facts must be accurate; when unsure, leave a detail out
-rather than guess. Technical does not mean code (S3).
-
-## S3. No code unless asked (owner, 2026-11-22)
-Unless the owner's plan or instructions explicitly ask for code or name a language, the video shows NO code, names no programming
-language, and runs no simulation or program: explain what the thing is and how it works with pictures, tables and a little math. Ignore
-"Python" in old titles and examples. An algorithm problem the owner asked for may have one trace and one short code scene.
-
-## S4. Length and shape (owner, 2026-11-15; length 2026-12-01)
-- A Short runs 90 to 120 seconds; aim for 100-110 s: 20-26 beats, 215-240 words (the code gives the exact word budget for the format).
-  Spend the extra time on S0: the full setup, both examples, the wrong ideas and the dry run, not on padding.
-- One to three short spoken sentences per beat, 6-20 words.
-- ONE idea explained properly: what it is, why it matters, how it works, a worked example.
-- One concrete running example carried through the whole video.
-- Do not write the like / comment / share / subscribe outro: the channel's recorded outro is added after the last beat.
-
-## S5. Narration punctuation (owner, 2026-11-21)
-Never put a colon (:) in anything the voice reads (beats' "say", scene text): the voice runs straight through it. Use a full stop or a
-semicolon: "Worst case: 100 drops" -> "Worst case. 100 drops."; "Strategy one: walk up" -> "Strategy one. Walk up." Clock times and ratios
-are written in words ("ten thirty", "two to one").
-
-## S5b. Numbers in words (owner, 2026-11-30: "it does not pronounce numbers correctly")
-In everything the voice reads (beats' "say"), write every number in words, the way a person says it out loud: "sixteen thousand three
-hundred eighty-four slots" (not 16384), "zero to five thousand four hundred sixty", "fifty milliseconds", "one hundred thousand
-commands a second", "about one in a million", "two point four gigahertz", "the third replica". Version numbers and names keep their
-form when they are read as names ("IPv4" -> "I P v four", "CRC16" -> "C R C sixteen", "HTTP/2" -> "H T T P two"). Pictures and on-screen
-labels keep the digits (16384 on screen, "sixteen thousand three hundred eighty-four" in the narration); key numbers still appear on
-screen (S6).
-
-## S5c. No filler words (owner, 2026-11-30: "remove all fillers"; 2026-12-01: talk like a person, S0)
-Every word in the narration carries meaning. Never write empty tics: "basically", "actually", "really", "you know", "kind of", "sort
-of", "pretty much", "as you can see", "here's the thing", "let's see", "literally". A connector that moves the conversation IS meaning
-and is allowed: "So" leading to a conclusion or question, "Now" starting the next example, "Okay, so what if...", "right? Wrong.",
-"Also wrong.", "Let's run it.". At most one per beat.
-
-## S6. Pictures (every animated look)
+## D1. Pictures (every animated look)
 - Draw the real thing for the topic (servers, packets, queues, people, phones), big: the hero objects fill 60-75% of the frame width. Not
   generic props. Most beats show an object; no beat is an empty frame.
 - Colours come from the video's theme (script.json "variant", themes/<variant>.js): the background with THEME.backdrop when the theme has
   one, otherwise the theme's light paper; every surface from THEME and objects.js. Never your own dark hex colours (owner, 2026-11-25:
   "trying to create in pastel look but it is generating in black").
-- Copy the PICTURES of the owner's own Shorts (their narration is the old note style: never copy their wording, S0): episodes 2026-11-22-active-active-explained-two-live-servers-zero-id,
+- Copy the PICTURES of the owner's own Shorts (their narration is the old note style: never copy their wording): episodes 2026-11-22-active-active-explained-two-live-servers-zero-id,
   2026-11-18-build-a-music-playlist-singly-doubly-and-circula and 2026-11-24-kubernetes-explained-follow-one-request-through (read their
   explainer.js), and the published Shorts in styles/iso-pastel/examples/channel/.
 
-## S7. Labels (owner, 2026-11-22: texts were blocking each other while big parts of the screen stayed empty)
+## D2. Labels (owner, 2026-11-22: texts were blocking each other while big parts of the screen stayed empty)
 EVERY object that has a name (server, load balancer, database, queue, cache, person, phone...) has it printed ON itself:
 nameOn(ctx, P, [x, y, z, w, d, h], 'Server 1', {face: 'side'|'front'|'top'|'round'}) right after drawing it, on a face the viewer sees,
 the object big enough for 26 px text; an inset plate in the face's perspective, no arrow, it never floats. When the object IS a real product (Redis, PostgreSQL, MySQL, MongoDB, Kafka, RabbitMQ, Nginx, Docker, Kubernetes,
@@ -172,18 +165,18 @@ label in free space and draws an arrow to the object, and the label keeps that p
 a label sits. Never place two chips, pills or cards on the same spot, never a chip on the header or the captions, never a card over a
 chip; use the empty floor, sky and margins. The storyboard check fails when texts overlap.
 
-## S8. The camera (owner, 2026-11-26: "my previous isometric videos ... have camera movement in one direction and smooth transition")
+## D3. The camera (owner, 2026-11-26: "my previous isometric videos ... have camera movement in one direction and smooth transition")
 One world, framed wide so every object of the section stays fully on screen; the camera moves slowly in ONE direction through the whole
 video (a steady drift or push along the world), and each section eases smoothly into the next. One fixed angle. Never cut, never jump
 back and forth between zones, never zoom so close that objects leave the frame.
 
-## S10. Sketch Screens look (owner, 2026-11-26: "I want realism ... create characters, like handdrawn ... also some real screenshots")
+## D4. Sketch Screens look (owner, 2026-11-26: "I want realism ... create characters, like handdrawn ... also some real screenshots")
 Only when the look is Sketch Screens (script.json "style": "sketch"); its kit guide is styles/sketch-screens/STYLE.md.
 - Show the topic through the people and devices it involves: hand-drawn people react (point, cheer, shrug, get hit), and phones,
   laptops and monitors show REAL screens (VS Code, a terminal, a browser, a game, a chat, a notification, an upload bar).
 - Every key word of the narration is also on screen in the story's own text (40 px or more), never only inside a device's screen.
 - Data moves as packets along wires with a tag ("seq 5", "50 MS"); a state change lands as a stamp ("MISSED", "HIT", "JAMMED").
-- One tall world, sections stacked down it; the camera only moves down (S8).
+- One tall world, sections stacked down it; the camera only moves down (D3).
 - Text is clean and professional (Inter), never a pixel or gaming font, and no text touches the left or right edge: keep every word
   between x 80 and x 1000 (owner, 2026-11-28). Boxes, devices and panels never touch the sides either: every one stays inside
   the world's 1080 px width at the camera's zoom; the storyboard check fails otherwise (owner, 2026-11-29).
@@ -191,7 +184,7 @@ Only when the look is Sketch Screens (script.json "style": "sketch"); its kit gu
   (a 96 px gutter left and right, about 170 px top and bottom) so a phone never crops it. Never try to fill or draw into that gutter.
 - Lines and boxes are steady, straight hand-drawn strokes, like a marker on a board: they never shake or vibrate (owner, 2026-11-28).
 
-## S9. Check before done
+## D5. Check before done
 Run the storyboard check, fix every problem it lists, then look at the storyboard and fix every panel that is empty, cramped, unreadable,
 off-screen or not clearly about its line. Repeat until both are clean.
 <!-- end -->
