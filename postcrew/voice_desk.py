@@ -123,7 +123,36 @@ def speakable(text):
     """A colon the voice would run straight through becomes a full stop, so it pauses there (owner, 2026-11-21: "use ; or full stop,
     because : is not stopping on voice"). Times and ratios (10:30, 2:1) are kept."""
     out = re.sub(r"(?<!\d)\s*:\s*(?!\d)(\S?)", lambda m: ". " + m.group(1).upper(), say_numbers(str(text or "")))
-    return re.sub(r"[ \t]{2,}", " ", re.sub(r"\.\s*\.", ".", out)).strip()
+    return say_live(re.sub(r"[ \t]{2,}", " ", re.sub(r"\.\s*\.", ".", out)).strip())
+
+
+# "live" the verb (owner, 2026-12-01: "the pronunciation of live is not correct. it should be like leave not like live"): dip_puck said
+# "lives on three machines" like "lives" of people. The verb is respelled for the voice only; "go live", "a live stream" and "save
+# lives" keep their sound.
+_LIVE_ADJ = re.compile(r"(stream|streams|streaming|server|servers|data|traffic|video|update|updates|demo|site|system|systems|version|copy|"
+                       r"copies|replica|replicas|event|events|broadcast|chat|feed|view|call|game|match|show|tv|wire|region|database|"
+                       r"environment|production|test|tests|preview|reload|score|scores|audio|camera|map|price|prices|sync|edit|editing|"
+                       r"query|queries|instance|instances|node|nodes|cluster|clusters|app|apps|page|pages|feature|features|user|users|"
+                       r"connection|connections|output|ticker|wire)\b", re.I)
+_LIVES_NOUN = re.compile(r"\b(the|their|our|your|his|her|my|its|many|whose|two|three|nine|save|saves|saved|saving|real|daily|people's|"
+                         r"nine|several|lots of|whole)\s+$", re.I)
+_LIVE_SAY = {"live": "leave", "lives": "leaves", "lived": "leeved", "living": "leaving"}
+
+
+def say_live(text):
+    def one(m):
+        w, before, after = m.group(0), text[:m.start()], text[m.end():]
+        low = w.lower()
+        if low == "live" and (re.search(r"\b(go|goes|went|gone|going|is|are|was|were|be|been|being|now|stay|stays|still|it's|it is)\s+$", before, re.I)
+                              or _LIVE_ADJ.match(after.lstrip(" -"))):
+            return w   # "go live", "the site is live", "a live stream": the adjective
+        if low == "lives" and _LIVES_NOUN.search(before):
+            return w   # "save lives", "their lives": the noun
+        if low == "living" and re.search(r"\b(a|the|for a)\s+$", before, re.I):
+            return w   # "earn a living"
+        say = _LIVE_SAY[low]
+        return say.capitalize() if w[0].isupper() else say
+    return re.sub(r"\b(?:live|lives|lived|living)\b", one, text, flags=re.I)
 
 
 # numbers in words (owner, 2026-11-30: "it does not pronounce numbers correctly": dip_puck said "16384" as "16's 384" and "11058" as

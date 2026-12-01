@@ -55,6 +55,39 @@ The model is a good teacher talking one-to-one over a picture, not a narrator re
 7. Run it: a full dry run on both examples, short lines in step with the picture ("Pad zero is a two. Zero plus two is two. Reach is
    two."). Then the cost or limit in plain words (time and space for an algorithm; the trade-off for a system).
 8. Close simply ("And that's about it.") before the channel's outro. No "you're not ready for interviews", no exam pressure, no hype.
+9. Read every beat out loud before you finish: would a teacher say exactly this to a friend sitting next to them? If a beat is a heading
+   or a note ("The trick.", "Shuffle.", "The cost.", "Storage."), a command with nobody doing it ("Cut the file into chunks."), or a
+   term used before it was explained, rewrite it as a spoken sentence.
+
+Robotic (2026-12-01, the owner rejected it) -> human:
+- "The trick. Send the job to the data, not the data to the job." -> "So Google flips it around. Instead of moving the pages to the
+  program, it sends the program to the pages."
+- "Cut the file into sixty-four megabyte chunks, spread over cheap machines." -> "First, the data. One huge file gets cut into pieces
+  of sixty-four megabytes. Each piece is called a chunk."
+- "Shuffle. Equal words must meet on one machine." -> "But cat is on both machines, and neither one knows the full count. So the
+  pairs have to move. This step is called the shuffle."
+
+A whole Short in this voice (MapReduce, 20 beats, about 250 words, about two minutes; one line = one beat):
+Google wants to count every word on the web. So it copies every page to one computer, right? Wrong.
+Copying billions of pages would take days. The network is the slow part.
+So Google flips it. It sends the program to the pages instead.
+First, the data. One huge file is cut into sixty-four megabyte pieces, called chunks.
+This machine holds chunk one. That one holds chunk two. Thousands of cheap machines.
+Cheap machines die. So every chunk is kept on three of them.
+Now the job. Say the web is just two lines. The cat sat. The cat ran.
+Each machine runs a tiny program on its own line. That's called map.
+Map writes a pair for every word. The, one. Cat, one. Sat, one.
+The other machine writes the, one. Cat, one. Ran, one.
+You might think each machine adds up its own words. But cat is on both.
+Neither machine knows the full count. Also wrong.
+So the pairs move, and every cat goes to one machine. That's the shuffle.
+The word becomes a number, a hash. The hash picks the machine.
+Same word, same hash, same machine.
+Now reduce. This machine gets cat, one, twice. Cat, two.
+That one gets the, two. Sat and ran stay at one. That's your count.
+Only tiny pairs crossed the network, never the pages.
+The cost? The shuffle still floods the network, and you wait for the very end.
+Great for a big nightly job, not for answers you need now. And that's about it.
 
 ## S1. Opening and retention (owner, 2026-11-17: "My video retention is bad")
 1. Beat 1 is a CATCH LINE of at most 20 words (one or two short spoken sentences, often a wrong guess turned over: "...so it can't
@@ -122,7 +155,7 @@ and is allowed: "So" leading to a conclusion or question, "Now" starting the nex
 - Colours come from the video's theme (script.json "variant", themes/<variant>.js): the background with THEME.backdrop when the theme has
   one, otherwise the theme's light paper; every surface from THEME and objects.js. Never your own dark hex colours (owner, 2026-11-25:
   "trying to create in pastel look but it is generating in black").
-- Copy the owner's own Shorts: episodes 2026-11-22-active-active-explained-two-live-servers-zero-id,
+- Copy the PICTURES of the owner's own Shorts (their narration is the old note style: never copy their wording, S0): episodes 2026-11-22-active-active-explained-two-live-servers-zero-id,
   2026-11-18-build-a-music-playlist-singly-doubly-and-circula and 2026-11-24-kubernetes-explained-follow-one-request-through (read their
   explainer.js), and the published Shorts in styles/iso-pastel/examples/channel/.
 
