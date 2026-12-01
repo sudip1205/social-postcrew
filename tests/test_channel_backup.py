@@ -17,7 +17,7 @@ class FakeYT:
         self.metas = metas
         self.asked = []
 
-    def channel(self):
+    def channel_stats(self):
         return {"id": "UC1", "title": "DiptoDive", "uploads": "UU1"}
 
     def uploads(self, playlist, limit=200):

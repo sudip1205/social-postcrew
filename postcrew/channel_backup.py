@@ -175,7 +175,7 @@ def run(ws, client=None, only=None, log=print, **kw):
         return {"skipped": f"the backup drive is not mounted at {root}"}
     with _lock:
         client = client or _client(ws)
-        ch = client.channel()
+        ch = client.channel_stats()
         ids = list(only) if only else client.uploads(ch["uploads"], limit=5000)
         idx = _index(ws)
         todo = [i for i in ids if not (idx.get(i) and (root / idx[i] / "video.mp4").is_file() and (root / idx[i] / "info.json").is_file())]
