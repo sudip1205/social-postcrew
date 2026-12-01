@@ -90,6 +90,9 @@ def problems(beats, lo, hi):
     digits = sorted({m for m in re.findall(r"\b\d[\d,.]*\b", text)})
     if digits:
         p.append(f"numbers written as digits ({', '.join(digits[:6])}): write them in words as they are said (Script rules S6)")
+    if len(beats) < 16 and words(beats) >= lo:
+        p.append(f"only {len(beats)} beats: the picture changes too seldom. Cut the same words into 20 to 26 beats, a new beat wherever "
+                 f"the picture changes (Script rules S5); do not change the words")
     long_beats = [i for i, b in enumerate(beats, 1) if len(str(b.get("say") or "").split()) > 42]
     if long_beats:
         p.append(f"beats {', '.join(map(str, long_beats[:6]))} are too long for one picture: split them where the picture changes")
