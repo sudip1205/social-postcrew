@@ -141,28 +141,32 @@ def designed_thumbnail(ws, cfg, writer, out, llm=None):
     be made (no Chrome, no model, a long video): the video's own frame is used then, as before."""
     import os
     from ..render import card, thumb
-    if writer.get("long") or os.environ.get("POSTCREW_CARDS", "").lower() == "off" or not card.chrome():
+    if os.environ.get("POSTCREW_CARDS", "").lower() == "off" or not card.chrome():
         return None
-    narration = writer.get("narration", "")
-    if not narration and writer.get("slug"):   # queued from the Factory chat: the words come from the episode itself
+    narration, wide = writer.get("narration", ""), bool(writer.get("long"))   # a long video gets the wide 16:9 design (owner, 2026-11-30)
+    try:
+        from .shorts import factory_dir
+        thumb.load_logos(factory_dir(cfg) / "styles" / "iso-pastel" / "logos.js")
+    except Exception:
+        pass
+    if writer.get("slug"):   # queued from the Factory: the words (and the format) come from the episode itself
         try:
             from .shorts import factory_dir
             sc = json.loads((factory_dir(cfg) / "episodes" / writer["slug"] / "script.json").read_text())
-            if sc.get("format") == "long":
-                return None
-            narration = " ".join(str(b.get("say") or b.get("narration") or "") for b in (sc.get("beats") or sc.get("scenes") or []))
+            wide = wide or sc.get("format") == "long"
+            narration = narration or " ".join(str(b.get("say") or b.get("narration") or "") for b in (sc.get("beats") or sc.get("scenes") or []))
         except (OSError, ValueError):
             pass
     try:
         from ..llm import make_backend
-        spec = thumb.design(llm or make_backend(cfg, ws.secrets()), writer.get("title", ""), writer.get("description", ""), narration)
+        spec = thumb.design(llm or make_backend(cfg, ws.secrets()), writer.get("title", ""), writer.get("description", ""), narration, wide=wide)
         if not spec.get("hook"):
             return None
         chan = ws.state("youtube_channel", {}) or {}
         handle = ((cfg.get("publishing") or {}).get("thumbnail_handle") or chan.get("title") or "").strip()
         png = Path(out).with_suffix(".png")
         png.parent.mkdir(parents=True, exist_ok=True)
-        thumb.render_thumb(spec, png, handle)
+        thumb.render_thumb(spec, png, handle, wide=wide)
         from PIL import Image
         Image.open(png).convert("RGB").save(out, quality=90, optimize=True)
         png.unlink(missing_ok=True)

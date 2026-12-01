@@ -94,12 +94,15 @@ class ThumbnailTests(unittest.TestCase):
         llm = mock.Mock(); llm.call.return_value = mock.Mock(data=spec)
         with TempWorkspace() as ws, mock.patch.dict(os.environ, {"POSTCREW_CARDS": "on"}), \
                 mock.patch("postcrew.render.card.chrome", return_value="/bin/chrome"), \
-                mock.patch("postcrew.render.thumb.render_thumb", side_effect=lambda s, path, h: __import__("PIL.Image").Image.new("RGB", (1080, 1920)).save(path)):
+                mock.patch("postcrew.render.thumb.render_thumb", side_effect=lambda s, path, h, wide=False: __import__("PIL.Image").Image.new("RGB", (1920, 1080) if wide else (1080, 1920)).save(path)) as rt:
             out = yt_publish.designed_thumbnail(ws, ws.config(), {"title": "Active-Passive Failover", "narration": "a server dies"},
                                                 ws.root / "media" / "p-thumb.jpg", llm=llm)
             self.assertTrue(out and out.exists())
             self.assertEqual(json.loads(out.with_suffix(".json").read_text())["hook"], spec["hook"])
-            self.assertIsNone(yt_publish.designed_thumbnail(ws, ws.config(), {"title": "x", "long": True}, ws.root / "l.jpg", llm=llm))
+            # a long video gets the wide 16:9 design, not the video frame (owner, 2026-11-30)
+            wide = yt_publish.designed_thumbnail(ws, ws.config(), {"title": "x", "long": True}, ws.root / "l.jpg", llm=llm)
+            self.assertTrue(wide and rt.call_args.kwargs.get("wide"))
+            self.assertIn("LONG VIDEO", llm.call.call_args.args[1])
             llm.call.side_effect = RuntimeError("offline")
             self.assertIsNone(yt_publish.designed_thumbnail(ws, ws.config(), {"title": "x"}, ws.root / "f.jpg", llm=llm))
 

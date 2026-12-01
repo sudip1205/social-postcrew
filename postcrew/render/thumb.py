@@ -33,8 +33,38 @@ def rich(s):
     return "".join(out + [e(s[last:])])
 
 
+LOGOS = {}   # real product logos ("logo:redis"): Simple Icons paths from the factory's styles/iso-pastel/logos.js (load_logos)
+
+
+def load_logos(js_path):
+    """Read window.LOGOS (and its aliases) from the factory's logos.js, so a thumbnail can show the real Redis / PostgreSQL mark
+    (owner, 2026-11-30: real icons for technical things)."""
+    import json
+    try:
+        s = Path(js_path).read_text()
+        m = re.search(r"window\.LOGOS\s*=\s*(\{.*?\});\s*\n", s, re.S)
+        if m:
+            d = json.loads(m.group(1))
+            LOGOS.update({k: (d.get(v) if isinstance(v, str) else v) for k, v in d.items() if isinstance(d.get(v) if isinstance(v, str) else v, dict)})
+    except (OSError, ValueError):
+        pass
+    return LOGOS
+
+
+def _logo(name):
+    lg = LOGOS.get(str(name).lower().replace(" ", "").replace(".", ""))
+    if not lg:
+        return ""
+    hx = lg.get("hex", "#ffffff").lstrip("#")
+    r, g, b = (int(hx[i:i + 2], 16) for i in (0, 2, 4)) if len(hx) == 6 else (255, 255, 255)
+    col = "#ffffff" if 0.2126 * r + 0.7152 * g + 0.0722 * b < 70 else f"#{hx}"   # a black mark (GitHub, Apple) shows white
+    return f'<svg class="ic logo" viewBox="0 0 24 24"><path fill="{col}" d="{e(lg["d"])}"/></svg>'
+
+
 def ic(name, fallback="bolt"):
     n = str(name or "")
+    if n.startswith("logo:"):
+        return _logo(n[5:]) or f'<span class="ic">{fallback}</span>'
     return f'<span class="ic">{n if n in ICONS or n in EXTRA else fallback}</span>'
 
 
@@ -192,33 +222,70 @@ document.title=ok?'FIT':'OVERFLOW '+(g.scrollHeight-g.clientHeight);})();
 """
 
 
-def page(spec, channel):
+# the wide (16:9, 1920x1080) thumbnail of a long video: the same look, laid out side by side. The hook on the left, the graphic big on
+# the right, the sticker slapped on the top right corner, the channel bottom-left (owner, 2026-11-30: the long Redis video got a plain
+# frame, "this is not how my previous thumbnails are made")
+WIDE_CSS = """
+body,.t{width:1920px;height:1080px}
+.t.wide{flex-direction:row;align-items:stretch;padding:80px 90px 70px 110px;gap:40px}
+.t.wide .col{position:relative;z-index:2;width:900px;flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-bottom:70px}
+.t.wide h1{text-align:left;max-width:900px;margin-top:34px}
+.t.wide .sub{text-align:left;font-size:44px}
+.t.wide .gfx{flex:1;min-width:0;height:100%;padding-top:var(--gp,0px)}
+.t.wide .g{width:max-content}
+.t.wide .brand{position:absolute;left:110px;bottom:56px;margin:0}
+.t.wide .sticker{top:54px;right:70px;font-size:50px}
+.t.wide:before{background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 46px)}
+.t.wide{background:radial-gradient(900px 800px at 72% 52%,rgba(var(--glow),.55),transparent 62%),radial-gradient(800px 600px at 0% 0%,rgba(var(--glow),.28),transparent 60%),linear-gradient(120deg,var(--b1),var(--b2))}
+svg.logo{width:1em;height:1em;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+"""
+
+FIT_WIDE = """
+(function(){var h=document.querySelector('h1'),g=document.querySelector('.gfx'),inner=document.querySelector('.g'),s=[176,164,152,142,132,122,112,104,96,88],i=0;
+// the hook as big as it fits the left half in at most four lines
+for(;i<s.length;i++){document.documentElement.style.setProperty('--hs',s[i]+'px');var r=h.getBoundingClientRect();
+  var lines=Math.round(r.height/(s[i]*1.02));var wide=[].some.call(h.querySelectorAll('mark'),function(m){return m.getBoundingClientRect().width>900;});
+  if(lines<=4&&r.height<=720&&!wide)break;}
+var n=document.querySelector('.num');if(n){var k=340;while(n.scrollWidth>820&&k>140){k-=20;document.documentElement.style.setProperty('--ns',k+'px');}}
+var st=document.querySelector('.sticker');if(st)document.documentElement.style.setProperty('--gp',(st.getBoundingClientRect().height+40)+'px');
+var gw=g.clientWidth-20,gh=g.clientHeight-(st?st.getBoundingClientRect().height+40:0)-(document.querySelector('.hlabel')?110:20),iw=inner.scrollWidth,ih=inner.scrollHeight;
+var k2=Math.min(1.8,gw/iw,gh/ih);inner.style.transform='scale('+k2+')';
+var ok=document.querySelector('.t').scrollHeight<=1082&&h.getBoundingClientRect().bottom<=1000&&k2>0.45;
+document.title=ok?'FIT':'OVERFLOW';})();
+"""
+
+
+def page(spec, channel, wide=False):
     b1, b2, mk, glow = ACCENTS.get(spec.get("accent"), ACCENTS["violet"])
     fonts = (STATIC / "fonts.css").read_text().replace("url(/static/fonts/", f"url(file://{STATIC}/fonts/")
     mono = f"@font-face{{font-family:'JetBrains Mono';font-weight:700;src:url(file://{MONO}/JetBrainsMono-Bold.ttf)}}"
     g = spec.get("graphic") or {"type": "hero", "icon": "bolt"}
     gfx = GRAPHICS.get(g.get("type"), g_hero)(g)
-    css = CSS % {"b1": b1, "b2": b2, "mk": mk, "glow": glow}
-    return (f'<!doctype html><html><head><meta charset="utf-8"><title>render</title><style>{fonts}{mono}{css}</style></head><body><div class="t">'
-            + (f'<div class="tag"><i></i>{e(spec.get("tag"))}</div>' if spec.get("tag") else "")
-            + f'<h1>{rich(spec.get("hook"))}</h1><div class="gfx"><div class="g">{gfx}</div></div>'
-            + (f'<div class="sub">{rich(spec.get("sub"))}</div>' if spec.get("sub") else "")
+    css = CSS % {"b1": b1, "b2": b2, "mk": mk, "glow": glow} + (WIDE_CSS if wide else "svg.logo{width:1em;height:1em;display:block}")
+    head = ((f'<div class="tag"><i></i>{e(spec.get("tag"))}</div>' if spec.get("tag") else "") + f'<h1>{rich(spec.get("hook"))}</h1>'
+            + (f'<div class="sub">{rich(spec.get("sub"))}</div>' if spec.get("sub") and wide else ""))
+    body = (f'<div class="col">{head}</div>' if wide else head) + f'<div class="gfx"><div class="g">{gfx}</div></div>'
+    return (f'<!doctype html><html><head><meta charset="utf-8"><title>render</title><style>{fonts}{mono}{css}</style></head><body>'
+            + f'<div class="t{" wide" if wide else ""}">{body}'
+            + (f'<div class="sub">{rich(spec.get("sub"))}</div>' if spec.get("sub") and not wide else "")
             + (f'<div class="sticker">{e(spec.get("sticker"))}</div>' if spec.get("sticker") else "")
-            + f'<div class="brand"><i>▶</i>{e(channel)}</div></div><script>document.fonts.ready.then(function(){{{FIT}}});</script></body></html>')
+            + f'<div class="brand"><i>▶</i>{e(channel)}</div></div><script>document.fonts.ready.then(function(){{{FIT_WIDE if wide else FIT}}});</script></body></html>')
 
 
-def render_thumb(spec, path, channel=""):
+def render_thumb(spec, path, channel="", wide=False):
+    """The picture: 1080x1920 for a Short, 1920x1080 (wide=True) for a long video."""
     binary = chrome()
     if not binary:
         raise RuntimeError("Chrome is not installed")
+    size = (H, W) if wide else (W, H)
     with tempfile.TemporaryDirectory(prefix="postcrew-thumb-") as d:
         f = Path(d) / "t.html"
-        f.write_text(page(spec, channel))
-        dom = _run(binary, ["--dump-dom", f"file://{f}"], timeout=90, size=(W, H))
+        f.write_text(page(spec, channel, wide))
+        dom = _run(binary, ["--dump-dom", f"file://{f}"], timeout=90, size=size)
         m = re.search(r"<title>(.*?)</title>", dom.stdout or "")
         verdict = m.group(1) if m else "no answer"
         shot = Path(d) / "s.png"
-        r = _run(binary, [f"--screenshot={shot}", f"file://{f}"], timeout=90, size=(W, H))
+        r = _run(binary, [f"--screenshot={shot}", f"file://{f}"], timeout=90, size=size)
         if not shot.exists():
             raise RuntimeError(f"Chrome did not save the picture: {(r.stderr or '')[-200:]}")
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -261,13 +328,23 @@ from your JSON: a topic tag, a huge hook at the top, one big picture of the topi
   bars {values, highlight?, water?, caption} sorting, arrays, rain water; grid {rows, cols, path, walls, marks:[r,c,"S"]} paths,
   puzzles; code {lang, code (3-5 short lines), highlight} when a snippet is the point; hero {icon, orbit: 3-5 icons, label}
   one system and its parts.
-- Icons: only these Material Symbols names: {icons}.
+- Icons: only these Material Symbols names: {icons}.{logos}
 Every word and number must agree with the video; add no claims it does not make. No colons in the hook."""
 
+WIDE_NOTE = """
 
-def design(llm, title, description="", narration="", icons=None):
+THIS IS A LONG VIDEO: the picture is wide (1920x1080), shown small on the YouTube home page and in search. The hook sits on the
+left half, the graphic big on the right half. Make it a scroll-stopper: the hook is a bold claim, a surprise or a sharp question
+(3-6 words, curiosity gap, never the title), the graphic shows the drama of the video (something failing, a before/after, a
+versus), not a list of everything it covers. Prefer vs, flow with bad/good, big, or hero."""
+
+
+def design(llm, title, description="", narration="", icons=None, wide=False):
     """The thumbnail spec for a video, written by the planner model."""
     names = ", ".join(sorted(set(ICONS) | set(EXTRA)))
+    logos = (f"\n- Real product logos: when the video is about a real product, use its logo as the icon, written logo:<name>, "
+             f"for example logo:redis, logo:postgres. Names: {', '.join(sorted(LOGOS))}." if LOGOS else "")
     prompt = (f"VIDEO TITLE: {title}\n\nDESCRIPTION:\n{(description or '')[:1500]}\n\nWHAT THE VIDEO SAYS:\n{(narration or '')[:3000]}\n\n"
               "Design its thumbnail.")
-    return llm.call("planner", SYSTEM.replace("{icons}", names), prompt, SCHEMA, tools=()).data or {}
+    system = SYSTEM.replace("{icons}", names).replace("{logos}", logos) + (WIDE_NOTE if wide else "")
+    return llm.call("planner", system, prompt, SCHEMA, tools=()).data or {}
