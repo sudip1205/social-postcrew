@@ -92,12 +92,16 @@ def _download(video_id, out, runner=subprocess.run):
     if not exe:
         raise RuntimeError("yt-dlp is not installed, so videos that are no longer on this computer cannot be downloaded")
     with tempfile.TemporaryDirectory(prefix="postcrew-yt-") as d:
-        r = runner([exe, "--no-playlist", "--no-progress", "-f", "bv*+ba/b", "--merge-output-format", "mp4",
+        js = ["--js-runtimes", "node"] if shutil.which("node") else []   # YouTube now needs a JS runtime for most formats
+        r = runner([exe, "--no-playlist", "--no-progress", *js, "-f", "bv*+ba/b", "--merge-output-format", "mp4",
                     "-o", str(Path(d) / "v.%(ext)s"), f"https://www.youtube.com/watch?v={video_id}"],
                    capture_output=True, text=True, timeout=3600)
         got = sorted(Path(d).glob("v.*"), key=lambda p: p.stat().st_size, reverse=True)
         if r.returncode != 0 or not got:
-            raise RuntimeError(f"yt-dlp could not download it: {(r.stderr or r.stdout or '')[-300:].strip()}")
+            err = (r.stderr or r.stdout or "")
+        if "Sign in" in err or "cookies" in err or "Private video" in err:
+            raise RuntimeError("YouTube asks to sign in for this one (a private video): download it yourself in YouTube Studio")
+        raise RuntimeError(f"yt-dlp could not download it: {err[-300:].strip()}")
         _copy(got[0], out)
 
 
@@ -188,6 +192,10 @@ def run(ws, client=None, only=None, log=print, **kw):
                 ws.save_state("channel-backup", idx)
                 done.append(f.name)
             except Exception as e:   # noqa: BLE001 - one bad video never stops the rest; it is tried again next time
+                try:   # no empty folder left behind
+                    (root / folder_name(m.get("published_at"), m.get("title"))).rmdir()
+                except OSError:
+                    pass
                 failed.append({"id": m["id"], "title": m.get("title"), "error": str(e)[:300]})
                 log(f"backup: {m.get('title')}: not saved ({e})")
         res = {"channel": ch.get("title"), "videos": len(ids), "already": len(ids) - len(todo), "saved": len(done), "failed": failed,
