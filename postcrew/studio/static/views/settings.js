@@ -146,7 +146,7 @@ const settingsView = (() => {
   }
   // YouTube-only settings: video format, length, ElevenLabs voice, renderer. Fields carry data-k so collectSettings() saves them.
   const DOCS = "https://github.com/sudip1205/social-postcrew/blob/main/docs/";
-  const VRANGE = { short: { min: 15, max: 180, step: 5, def: 75, ticks: ["15s", "1 min", "2 min", "3 min"] },
+  const VRANGE = { short: { min: 15, max: 180, step: 5, def: 105, ticks: ["15s", "1 min", "2 min", "3 min"] },
     long: { min: 60, max: 1800, step: 30, def: 480, ticks: ["1 min", "10 min", "20 min", "30 min"] } };
   const secsLabel = (f, n) => f === "long" ? `${n % 60 ? (n / 60).toFixed(1) : n / 60} min` : `${n} seconds`;
   const SPIN = "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white shadow-sm shrink-0 disabled:opacity-50 disabled:cursor-not-allowed";

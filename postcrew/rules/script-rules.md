@@ -19,10 +19,11 @@ Every plan's angle, example and takeaway name the real mechanism, the real terms
 the parts by name, one limit or trade-off), not only the big idea. A takeaway like "understands why X matters" is too shallow; write what
 the viewer will be able to explain step by step.
 
-## P3. What a Short is
-A vertical explainer of 50 to 90 seconds about ONE thing: what it is and how it works. Hook with a real problem in one breath, name and
-define the term with its picture, show the mechanism, the common mistake, then a specific question for the comments. Never interview
-advice.
+## P3. What a Short is (length: owner, 2026-12-01: "increase the time of shorts from 90-120 sec ... cover more details in a human way")
+A vertical explainer of 90 to 120 seconds about ONE thing: what it is and how it works, told like a person explaining it to a friend
+(S0). Hook with a concrete moment and a wrong guess, set up the problem with a picture, walk one example where it works and one where it
+fails, try the obvious ideas and show why they break, then the real idea, run it step by step, and its cost. Leave no step for the viewer
+to guess. Never interview advice.
 
 ## P4. What a long video is
 A 16:9 visual class by a calm, caring professor for students: what ONE system or idea is and how it works, from the problem it solves to
@@ -34,8 +35,30 @@ No code, except an algorithm problem. Never interview advice.
 <!-- part: script -->
 # Script rules
 
+## S0. Talk like a person, explain everything (owner, 2026-12-01: "much more human than our script and explain all the aspect properly.
+## Did not just touch something and have others to guess ... the conversation is very interactive with frames")
+The model is a good teacher talking one-to-one over a picture, not a narrator reading a summary. The owner's two reference Shorts
+(LeetCode 55 "jump game" with a frog on lily pads, LeetCode 200 "number of islands" with a map) do this:
+1. Spoken, not written. Short sentences, contractions (it's, can't, you're), plain words. Ask the viewer and answer: "So it can't cross,
+   right? Wrong." "So how does it know which cells belong together?" Turns like "Now, you might think...", "Okay, so what if...",
+   "Also wrong.", "So here's the trick.", "Let's run it." are welcome; they are the conversation, not filler (S5c).
+2. Talk about what is on screen at that moment: "this piece bends like a snake", "these three cells are the second island", "pad one is
+   inside reach". Every line points at something the frame shows right then, and the frame changes with the line.
+3. Nothing is left to guess. Set up the rules of the problem completely (what each thing is, what is allowed, what counts), then walk a
+   concrete example step by step, every step said: "From the two, it can jump one pad or two. If it jumps one, it lands on the three."
+   Never "and so on", never skip from the start to the answer.
+4. Two examples: one where it works and one where it fails (or the tricky case), carried through the video.
+5. Before the real idea, try the obvious ideas out loud and break each with the example ("just take the biggest jump... stuck.", "what
+   if corners count too? ...the whole map turns into one island. Also wrong."). That is how the viewer learns WHY the idea is needed.
+6. Name the one idea and define it plainly, including what it is NOT: "Call it reach. The farthest pad the frog could get to so far. Not
+   where it is, only how far it could go."
+7. Run it: a full dry run on both examples, short lines in step with the picture ("Pad zero is a two. Zero plus two is two. Reach is
+   two."). Then the cost or limit in plain words (time and space for an algorithm; the trade-off for a system).
+8. Close simply ("And that's about it.") before the channel's outro. No "you're not ready for interviews", no exam pressure, no hype.
+
 ## S1. Opening and retention (owner, 2026-11-17: "My video retention is bad")
-1. Beat 1 is a CATCH LINE of at most 14 words: a moment the viewer has seen or felt themselves (or a surprising number, or a mistake they
+1. Beat 1 is a CATCH LINE of at most 20 words (one or two short spoken sentences, often a wrong guess turned over: "...so it can't
+   cross, right? Wrong."): a moment the viewer has seen or felt themselves (or a surprising number, or a mistake they
    make) plus a question or surprise they now want answered. It must make sense to someone who has never heard the topic's name. Never
    start with the topic's name, a definition, "In this video", "Today" or "Have you ever wondered".
    Good: "You hit Back and the last page comes right back. How does your browser remember?"
@@ -66,9 +89,10 @@ Unless the owner's plan or instructions explicitly ask for code or name a langua
 language, and runs no simulation or program: explain what the thing is and how it works with pictures, tables and a little math. Ignore
 "Python" in old titles and examples. An algorithm problem the owner asked for may have one trace and one short code scene.
 
-## S4. Length and shape (owner, 2026-11-15)
-- A Short runs 50 to 90 seconds; aim for 65-75 s: 12-15 beats, 130-155 words (the code gives the exact word budget for the format).
-- One or two sentences per beat, 8-18 words.
+## S4. Length and shape (owner, 2026-11-15; length 2026-12-01)
+- A Short runs 90 to 120 seconds; aim for 100-110 s: 20-26 beats, 215-240 words (the code gives the exact word budget for the format).
+  Spend the extra time on S0: the full setup, both examples, the wrong ideas and the dry run, not on padding.
+- One to three short spoken sentences per beat, 6-20 words.
 - ONE idea explained properly: what it is, why it matters, how it works, a worked example.
 - One concrete running example carried through the whole video.
 - Do not write the like / comment / share / subscribe outro: the channel's recorded outro is added after the last beat.
@@ -86,10 +110,11 @@ form when they are read as names ("IPv4" -> "I P v four", "CRC16" -> "C R C sixt
 labels keep the digits (16384 on screen, "sixteen thousand three hundred eighty-four" in the narration); key numbers still appear on
 screen (S6).
 
-## S5c. No filler words (owner, 2026-11-30: "remove all fillers")
-Every word in the narration carries meaning. Never write fillers or verbal tics: "so", "well", "basically", "actually", "just",
-"really", "you know", "okay", "right?", "kind of", "sort of", "let's see", "now," at the start of a beat, "here's the thing", "as you
-can see", "pretty much". Start each beat with its point.
+## S5c. No filler words (owner, 2026-11-30: "remove all fillers"; 2026-12-01: talk like a person, S0)
+Every word in the narration carries meaning. Never write empty tics: "basically", "actually", "really", "you know", "kind of", "sort
+of", "pretty much", "as you can see", "here's the thing", "let's see", "literally". A connector that moves the conversation IS meaning
+and is allowed: "So" leading to a conclusion or question, "Now" starting the next example, "Okay, so what if...", "right? Wrong.",
+"Also wrong.", "Let's run it.". At most one per beat.
 
 ## S6. Pictures (every animated look)
 - Draw the real thing for the topic (servers, packets, queues, people, phones), big: the hero objects fill 60-75% of the frame width. Not

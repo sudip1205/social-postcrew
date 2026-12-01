@@ -45,7 +45,7 @@ def fake_factory(ws, fail_render=False, write=True, desk=False):
             if write:
                 (ep / "script.json").write_text(json.dumps({"style": "story", "hook_options": ["Ever wondered why?", "Two", "Three"], "analogy": {"world": "Max shelves every book by what it is about in his library"},
                                                          "scenes": [{"type": "story", "text": "Ever wondered why?", "beats": [{"do": "walk", "who": "max"}]},
-                                                                    {"type": "map", "text": "Follow. " + " ".join(["Each word sits near the words it means."] * 20), "pairs": [{"tech": "Embedding"}]}]}))
+                                                                    {"type": "map", "text": "Follow. " + " ".join(["Each word sits near the words it means."] * 24), "pairs": [{"tech": "Embedding"}]}]}))
                 (ep / "youtube.json").write_text(json.dumps({"title": "Why it works", "description": "A short explainer.", "tags": ["python", "tips"]}))
             return subprocess.CompletedProcess(cmd, 0, json.dumps({"subtype": "success", "is_error": False, "total_cost_usd": 0.42,
                                                                    "num_turns": 7, "result": "DONE"}), "")
@@ -130,7 +130,7 @@ class StoryLookTests(unittest.TestCase):
 
     def test_an_explainer_must_be_a_story_but_an_algorithm_may_not_be(self):
         from postcrew.agents.shorts import ShortsWriter
-        w, base = ShortsWriter(), {"title": "t", "scene_count": 3, "words": 180, "long": False, "code_scenes": 0}
+        w, base = ShortsWriter(), {"title": "t", "scene_count": 3, "words": 220, "long": False, "code_scenes": 0}
         self.assertTrue(any("Story video" in p for p in w.validate(None, dict(base, kind="explainer", style=""))))
         self.assertFalse(w.validate(None, dict(base, kind="explainer", style="story")))
         self.assertFalse(w.validate(None, dict(base, kind="algorithm", style="", code_scenes=1)))
@@ -145,7 +145,7 @@ class StoryNotLectureTests(unittest.TestCase):
         s = {"style": "story", "analogy": {"world": "Max shelves every book by what it is about so neighbours share a topic"},
              "scenes": [{"type": "story", "text": "Max shelves every book by topic.", "beats": [{"do": "carry", "who": "max"}]},
                         {"type": "story", "text": "Lily wants a rockets book.", "beats": [{"do": "enter", "who": "lily"}]},
-                        {"type": "map", "text": "That is an embedding. " + " ".join(["Each word sits near the words it means."] * 20), "pairs": [{"tech": "Embedding"}]}]}
+                        {"type": "map", "text": "That is an embedding. " + " ".join(["Each word sits near the words it means."] * 24), "pairs": [{"tech": "Embedding"}]}]}
         s.update(kw)
         return s
 
@@ -259,7 +259,7 @@ class ThreeDLookTests(unittest.TestCase):
             def fake_claude(ctx, prompt, tools, cwd, add_dirs=()):
                 self.assertIn("=== STYLE.md (styles/iso-pastel) ===", prompt); self.assertIn("1080x1920", prompt)
                 self.assertTrue(any("make-iso.mjs . --check" in t for t in tools)); self.assertEqual(Path(cwd), ep)
-                (ep / "script.json").write_text(json.dumps({"style": "iso", "hook_options": ["One", "Two", "Three"], "beats": [{"say": "One app, one database. Why does it crash?"}, {"say": "One app, one database. " * 20}, {"say": "Then it slows down. " * 20}]}))
+                (ep / "script.json").write_text(json.dumps({"style": "iso", "hook_options": ["One", "Two", "Three"], "beats": [{"say": "One app, one database. Why does it crash?"}, {"say": "One app, one database. " * 26}, {"say": "Then it slows down. " * 26}]}))
                 (ep / "explainer.js").write_text("function explainer(ctx, W, H_, t) {}\nfunction scoreSound(k) {}")
                 (ep / "youtube.json").write_text(json.dumps({"title": "Database Scaling", "description": "d", "tags": ["db"]}))
                 return {}
@@ -268,7 +268,7 @@ class ThreeDLookTests(unittest.TestCase):
             with mock.patch.object(w, "_claude", side_effect=fake_claude), mock.patch("postcrew.agents.shorts.skill_version", return_value={}), \
                  mock.patch("postcrew.agents.shorts.iso_check", return_value=[]):
                 out = w._plan_iso(ctx, root, ep, "e1", "Database Scaling", {"angle": "one to many"})
-            self.assertEqual((out["title"], out["style"], out["scene_count"], out["words"]), ("Database Scaling", "iso", 3, 168))
+            self.assertEqual((out["title"], out["style"], out["scene_count"], out["words"]), ("Database Scaling", "iso", 3, 216))
             self.assertEqual(w.validate(ctx, out), [])
 
     def test_a_long_video_with_sketch_ticked_is_drawn_in_isometric_and_a_retry_keeps_the_episode(self):
@@ -307,7 +307,7 @@ class ThreeDLookTests(unittest.TestCase):
                 self.assertIn("Tech Glow", prompt); self.assertIn("=== STYLE.md (styles/tech-glow) ===", prompt)
                 self.assertIn("examples/binary-search", prompt); self.assertIn("glow3d.js", prompt)   # the published Short + 3D objects (2026-11-17)
                 ep.mkdir(parents=True, exist_ok=True)
-                (ep / "script.json").write_text(json.dumps({"style": "blue", "hook_options": ["One", "Two", "Three"], "beats": [{"say": "Find one number in a million?"}, {"say": "Binary search halves the range. " * 32}]}))
+                (ep / "script.json").write_text(json.dumps({"style": "blue", "hook_options": ["One", "Two", "Three"], "beats": [{"say": "Find one number in a million?"}, {"say": "Binary search halves the range. " * 40}]}))
                 (ep / "explainer.js").write_text("function explainer(){}\nfunction scoreSound(k){}")
                 (ep / "youtube.json").write_text(json.dumps({"title": "Binary Search", "description": "d", "tags": []}))
                 return {}

@@ -67,7 +67,7 @@ def skill_version(root):
 
 # 3D look (video-engine): the channel voice (dip_puck) reads ~2.9 words/s, and each beat adds ~0.6 s of breathing room
 SHORT_MIN_WORDS_3D, SHORT_MAX_WORDS_3D = 80, 145   # 2026-11-18: dip_puck at ~140 wpm (speed 0.72), was 110-190;   # owner, 2026-11-15: a Short runs 50-90 s; video-engine speaks ~2.45 words/s with its beat gaps, + the ~9 s outro
-SHORT_MIN_WORDS_ISO, SHORT_MAX_WORDS_ISO = 105, 180   # 2026-11-18: dip_puck at ~140 wpm (speed 0.72), was 150-250;   # Isometric Pastel Shorts, 50-90 s (owner, 2026-11-15): ~3.2 words/s with the beat gaps, + the ~5 s outro
+SHORT_MIN_WORDS_ISO, SHORT_MAX_WORDS_ISO = 190, 255   # owner, 2026-12-01: Shorts run 90-120 s, told like a person;   # 2026-11-18: dip_puck at ~140 wpm (speed 0.72), was 150-250;   # Isometric Pastel Shorts, 50-90 s (owner, 2026-11-15): ~3.2 words/s with the beat gaps, + the ~5 s outro
 
 
 def iso_check(root, ep):
@@ -172,7 +172,7 @@ def story_problems(script):
     return out
 
 
-SHORT_MIN_WORDS, SHORT_MAX_WORDS = 105, 185   # 2026-11-18: dip_puck at ~140 wpm (speed 0.72), was 150-260;   # owner, 2026-11-15: a Short runs 50-90 s; ~3.1 words/s with the scene gaps (factory pipeline/rules.mjs)
+SHORT_MIN_WORDS, SHORT_MAX_WORDS = 190, 255   # owner, 2026-12-01: 90-120 s;   # 2026-11-18: dip_puck at ~140 wpm (speed 0.72), was 150-260;   # owner, 2026-11-15: a Short runs 50-90 s; ~3.1 words/s with the scene gaps (factory pipeline/rules.mjs)
 CODE_SCENES = {"code", "codeviz", "code-zoom", "run", "terminal", "editor"}
 
 
@@ -414,7 +414,7 @@ class ShortsWriter(Agent):
             ("Recent videos (do not repeat): " + "; ".join(_recent(ctx))) if _recent(ctx) else "",
             "",
             f"Format: {'16:9 long video (1920x1080)' if long else '9:16 Short (1080x1920, vertical)'}. Word budget (hard): at most {budget} spoken words"
-            + ("" if long else f" and at least {SHORT_MIN_WORDS_ISO}; aim for 130-155 words in 12-15 beats (about 65-75 s, the owner's house standard), one idea explained properly (what it is, why it matters, how it works, a worked example)") + ". "
+            + ("" if long else f" and at least {SHORT_MIN_WORDS_ISO}; aim for 215-240 words in 20-26 beats (about 100-110 s; owner, 2026-12-01: Shorts run 90-120 s), one idea explained properly (what it is, why it matters, how it works, a worked example)") + ". "
             "The like / comment / share / subscribe outro is added after your last beat automatically: do not write one.",
             (f"Read {kit}/STYLE.md (the kit and how to use it, below), then the sample episode {kit}/example/ (script.json, explainer.js, "
              f"storyboard.png): match its look, motion and camera; change only the topic. {kit}/kit.js has every drawing helper "
@@ -539,22 +539,22 @@ class ShortsWriter(Agent):
             if out.get("words", 0) > out.get("word_budget", SHORT_MAX_WORDS_ISO):
                 p.append(f"the narration has {out['words']} words, over the budget of {out['word_budget']}: merge or cut beats in script.json")
             if not out.get("long") and out.get("words", 0) < SHORT_MIN_WORDS_ISO:
-                p.append(f"the narration has only {out['words']} words: a Short runs at least 50 s ({SHORT_MIN_WORDS_ISO}+ words). Explain more: "
+                p.append(f"the narration has only {out['words']} words: a Short runs at least 90 s ({SHORT_MIN_WORDS_ISO}+ words). Explain more: "
                          f"why it matters, how it works step by step, a worked example (owner, 2026-11-15)")
             return p
         if out.get("style") == "3d":
             p += [f"scene.js: {e}" for e in (out.get("storyboard_errors") or [])[:8]]
             if not out.get("long") and out.get("words", 0) < SHORT_MIN_WORDS_3D:
-                p.append(f"the narration has only {out['words']} words: a Short runs at least 50 s ({SHORT_MIN_WORDS_3D}+ words). Explain more: "
+                p.append(f"the narration has only {out['words']} words: a Short runs at least 90 s ({SHORT_MIN_WORDS_3D}+ words). Explain more: "
                          f"why it matters, how it works step by step, a worked example (owner, 2026-11-15)")
             if out.get("words", 0) > out.get("word_budget", SHORT_MAX_WORDS_3D):
                 p.append(f"the narration has {out['words']} words, over the budget of {out['word_budget']}: merge or cut beats in scene.js")
             return p
         if not out.get("long") and out.get("words", 0) > SHORT_MAX_WORDS:   # the owner's 90-second limit (2026-11-15), before any render
-            p.append(f"the narration has {out['words']} words: a Short is at most 90 seconds, {SHORT_MAX_WORDS} words. Cut whole scenes "
+            p.append(f"the narration has {out['words']} words: a Short is at most 120 seconds, {SHORT_MAX_WORDS} words. Cut whole scenes "
                      f"(one idea per Short) and write script.json again")
         if not out.get("long") and 0 < out.get("words", 0) < SHORT_MIN_WORDS:   # ... and at least 50 seconds (owner, 2026-11-15)
-            p.append(f"the narration has only {out['words']} words: a Short runs at least 50 seconds, {SHORT_MIN_WORDS}+ words. Explain a "
+            p.append(f"the narration has only {out['words']} words: a Short runs at least 90 seconds, {SHORT_MIN_WORDS}+ words. Explain a "
                      f"bit more (why it matters, how it works step by step, a worked example) and write script.json again")
         if not out.get("long") and out.get("kind") != "algorithm" and out.get("style") != "story" and "story" in out.get("ticked", ["story"]):
             p.append("the Story look is ticked, so an explainer Short is a Story video: set \"style\": \"story\" and tell it with the cast in a "
