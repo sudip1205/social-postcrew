@@ -192,7 +192,12 @@ class YouTube:
                             "seconds": _duration((v.get("contentDetails") or {}).get("duration", "")),
                             "views": _int(st.get("viewCount")), "likes": _int(st.get("likeCount")), "comments": _int(st.get("commentCount")),
                             "privacy": (v.get("status") or {}).get("privacyStatus", ""),
-                            "thumbnail": ((sn.get("thumbnails") or {}).get("medium") or {}).get("url", "")})
+                            "thumbnail": ((sn.get("thumbnails") or {}).get("medium") or {}).get("url", ""),
+                            # the channel backup keeps these too (owner, 2026-12-01)
+                            "description": sn.get("description", ""), "tags": sn.get("tags") or [],
+                            "category_id": sn.get("categoryId", ""), "duration": (v.get("contentDetails") or {}).get("duration", ""),
+                            "thumbnail_max": next((((sn.get("thumbnails") or {}).get(k) or {}).get("url") for k in
+                                                   ("maxres", "standard", "high", "medium", "default") if ((sn.get("thumbnails") or {}).get(k) or {}).get("url")), "")})
         return out
 
     def report(self, start, end, metrics, dimensions="", sort="", filters="", limit=200):

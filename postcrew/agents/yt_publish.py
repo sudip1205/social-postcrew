@@ -292,6 +292,8 @@ def publish_one(ws, post, client_factory=YouTube, log=print, check=check_youtube
             ev("meta", f"Facebook/Instagram skipped: {e}", "error")
     ws.add_history({k: post.get(k) for k in ("id", "platform", "date", "category", "topic", "text", "media", "published_at",
                                              "run_id", "youtube", "plan_id", "meta")})
+    from .. import channel_backup   # a copy on the owner's drive as soon as it is up (owner, 2026-12-01)
+    channel_backup.after_publish(ws, res["id"], log=lambda m: ev("backup", m))
     social = [(f"Reel on {n}", (post.get("meta") or {}).get(k, {}).get("url") or (post.get("meta") or {}).get(k, {}).get("error", ""))
               for k, n in (("facebook", "Facebook"), ("instagram", "Instagram")) if (post.get("meta") or {}).get(k)]
     notify(ws, "Uploaded to YouTube", f"{yt['title']} is on your channel" + (f" \"{channel['title']}\"." if channel else "."), level="success",

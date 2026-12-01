@@ -45,7 +45,7 @@ def _call(fn, ws, arg, platform):
     return fn(ws, arg) if platform == LINKEDIN else fn(ws, arg, platform=platform)
 
 
-def tick(ws, now=None, runner=run_crew, publisher=publish_due, checker=run_check, planner=plan_month, cleaner=run_cleanup, engager=None):
+def tick(ws, now=None, runner=run_crew, publisher=publish_due, checker=run_check, planner=plan_month, cleaner=run_cleanup, engager=None, backer=None):
     """One scheduler step. Returns the list of things it did (for logs and tests).
     Every enabled app plans, generates and publishes on its own schedule."""
     if ws.paused():
@@ -65,9 +65,23 @@ def tick(ws, now=None, runner=run_crew, publisher=publish_due, checker=run_check
         did.append("credentials")
 
     cl = cfg.get("cleanup") or {}
-    if cl.get("enabled", True) and _passed(now, cl.get("time", "03:30")) and st.get("cleaned_on") != today:   # the daily tidy-up
+    every = max(1, int(cl.get("every_days", 1) or 1))   # the lab: every other day (owner, 2026-12-01)
+    last = st.get("cleaned_on")
+    try:
+        due = not last or (datetime.fromisoformat(str(today)).date() - datetime.fromisoformat(str(last)).date()).days >= every
+    except ValueError:
+        due = last != today
+    if cl.get("enabled", True) and _passed(now, cl.get("time", "03:30")) and due:   # the tidy-up
         st["cleaned_on"] = today
         ws.save_state("scheduler", st)
+        if backer is None:
+            from .channel_backup import run as backer
+        if (ws.config().get("backup") or {}).get("dir"):   # first make sure every published video is on the drive
+            try:
+                backer(ws)
+                did.append("channel backup")
+            except Exception as e:   # noqa: BLE001 - the cleanup still runs: it keeps what is not backed up
+                print(f"backup: catch-up failed ({e})")
         cleaner(ws)
         did.append("clean up")
 

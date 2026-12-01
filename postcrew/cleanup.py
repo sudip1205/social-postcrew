@@ -60,7 +60,33 @@ def _protected(ws):
                 files.add(str((ws.root / p[key]).resolve()))
         if p.get("run_id"):
             runs.add(p["run_id"])
+    # with the channel backup on (owner, 2026-12-01): a published video's original stays until it is on the backup drive
+    if (ws.config().get("backup") or {}).get("dir"):
+        done = ws.state("channel-backup", {}) or {}
+        for p in list(ws.queue()) + list(ws.history()):
+            vid = (p.get("youtube") or {}).get("video_id") if isinstance(p, dict) else None
+            if vid and vid not in done:
+                for key in ("media", "poster_image"):
+                    if p.get(key):
+                        files.add(str((ws.root / p[key]).resolve()))
     return files, runs
+
+
+def _unfinished_episodes(ws):
+    """Factory episodes still being worked on (a plan not published yet, or a video waiting in the Queue): never cleaned, whatever
+    their age, so a short keep_days (the lab: 2) cannot delete a script, voice or video the owner has not published."""
+    names = set()
+    try:
+        for p in (ws.state("factory-plans", {}) or {}).get("items") or []:
+            if p.get("slug") and p.get("state") != "published":
+                names.add(p["slug"])
+    except AttributeError:
+        pass
+    for p in ws.queue():
+        ep = (p.get("youtube") or {}).get("episode") if isinstance(p, dict) else None
+        if ep and p.get("status") not in ("published", "vetoed"):
+            names.add(Path(str(ep)).name)
+    return names
 
 
 def _remove(path, roots, dry_run):
@@ -198,9 +224,12 @@ def clean(ws, keep_days=30, dry_run=False, now=None, videos=False, factory=(), a
     for f in sorted(set(root.glob("config.backup-*.json")) | set(root.glob("*.bak*"))):
         if f.is_file() and f.name not in KEEP_FILES and f.lstat().st_mtime < cutoff:
             drop(f, "backups")
+    busy = _unfinished_episodes(ws) if fdirs else set()
     for base in fdirs:   # the factory: an episode (script, voice, render) or a render older than keep_days, judged by its newest file
         for d in sorted(base.iterdir()):
             if d.is_dir() and not d.is_symlink() and not any(d.iterdir()):
+                continue
+            if d.name in busy:   # not published yet
                 continue
             if d.is_dir() and not d.is_symlink() and d.name == "queued":   # out/queued/<video>: one level down
                 for q in sorted(d.iterdir()):
