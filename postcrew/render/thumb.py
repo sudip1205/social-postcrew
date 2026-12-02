@@ -316,7 +316,7 @@ SYSTEM = """You design the thumbnail of a YouTube Short so people stop scrolling
 from your JSON: a topic tag, a huge hook at the top, one big picture of the topic in the middle, an optional sticker.
 
 - tag: the topic in 1-3 words ("System design", "Sorting in Java", "2FA").
-- hook: 2-6 words, the video's sharpest question, surprise or promise, never the full title. Wrap the 1-3 punch words in
+- hook: 2-6 words, a curious question the viewer wants answered (Thumbnails rules below), never the full title. Wrap the 1-3 punch words in
   [[double brackets]] (they get a bright marker). Examples: "The server [[dies.]] Now what?", "Is it [[1 or 16?]]",
   "Stop [[double booking]]", "[[16]] cells, not 26".
 - accent: fire (failures, outages, warnings), ocean (networking, cloud, data), violet (design, architecture, AI), lime (how-tos,
@@ -334,8 +334,8 @@ Every word and number must agree with the video; add no claims it does not make.
 WIDE_NOTE = """
 
 THIS IS A LONG VIDEO: the picture is wide (1920x1080), shown small on the YouTube home page and in search. The hook sits on the
-left half, the graphic big on the right half. Make it a scroll-stopper: the hook is a bold claim, a surprise or a sharp question
-(3-6 words, curiosity gap, never the title), the graphic shows the drama of the video (something failing, a before/after, a
+left half, the graphic big on the right half. Make it a scroll-stopper: the hook is a curious question the viewer wants answered
+(3-6 words, never the title), the graphic shows the drama of the video (something failing, a before/after, a
 versus), not a list of everything it covers. Prefer vs, flow with bad/good, big, or hero."""
 
 
@@ -346,5 +346,7 @@ def design(llm, title, description="", narration="", icons=None, wide=False):
              f"for example logo:redis, logo:postgres. Names: {', '.join(sorted(LOGOS))}." if LOGOS else "")
     prompt = (f"VIDEO TITLE: {title}\n\nDESCRIPTION:\n{(description or '')[:1500]}\n\nWHAT THE VIDEO SAYS:\n{(narration or '')[:3000]}\n\n"
               "Design its thumbnail.")
-    system = SYSTEM.replace("{icons}", names).replace("{logos}", logos) + (WIDE_NOTE if wide else "")
+    from .. import rules
+    system = (SYSTEM.replace("{icons}", names).replace("{logos}", logos) + (WIDE_NOTE if wide else "")
+              + "\n\nWhere these rules differ from the instructions above, the rules win:\n" + rules.thumbnails())
     return llm.call("planner", system, prompt, SCHEMA, tools=()).data or {}

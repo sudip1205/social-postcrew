@@ -10,13 +10,15 @@ ROOT = Path(__file__).resolve().parents[1] / "postcrew"
 
 class RulesFileTests(unittest.TestCase):
     def test_the_file_has_the_plan_script_and_tag_parts(self):
-        self.assertEqual(set(rules.parts()), {"plan", "script", "editor", "pictures", "titles", "tags"})
+        self.assertEqual(set(rules.parts()), {"plan", "script", "editor", "pictures", "thumbnails", "titles", "tags"})
         for key in ("Who is talking", "Technical depth", "No code unless asked", "No colon", "The camera", "nameOn"):
             self.assertIn(key, rules.script())
         self.assertIn("read it out loud", rules.words())
         self.assertNotIn("nameOn", rules.words())   # the narration writer gets the words only
         self.assertIn("Robotic -> human", rules.editor())
         self.assertNotIn("Who is talking", rules.pictures())
+        self.assertIn("Is Your Phone Listening or Selling Your Data?", rules.text("titles"))   # owner, 2026-12-01: a curious question
+        self.assertIn("Listening or selling?", rules.thumbnails())
         self.assertIn("Technical depth", rules.plan())
         self.assertIn("15-25 tags", rules.plan())
         self.assertIn("curiosity gap", rules.plan())

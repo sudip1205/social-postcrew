@@ -3,8 +3,8 @@
 This file is the ONLY source of rules for planning and writing videos. The agents read it on every run; nothing in their code adds rules
 of its own. Change a rule here and the next plan or script follows it. Each rule says when and why the owner asked for it.
 
-The file has six parts. Plans get "Plan rules", "Titles" and "YouTube tags". The script writer gets "Script rules" (the words), the
-script editor "The script editor", and the drawing step "Picture rules", "Titles" and "YouTube tags".
+The file has seven parts. Plans get "Plan rules", "Titles" and "YouTube tags". The script writer gets "Script rules" (the words), the
+script editor "The script editor", and the drawing step "Picture rules", "Titles" and "YouTube tags", and the thumbnail designer "Thumbnails" and "Titles".
 
 <!-- part: plan -->
 # Plan rules
@@ -192,7 +192,16 @@ off-screen or not clearly about its line. Repeat until both are clean.
 <!-- part: titles -->
 # Titles (owner, 2026-11-29: "catchy or controversial titles can bring more people ... a title makes people click and does not
 # necessarily explain the entire video")
-The title's only job is to make the right viewer click. It sells the question, not the answer: never a summary of the video and never
+The title's only job is to make the right viewer click.
+
+THE DEFAULT: A CURIOUS QUESTION (owner, 2026-12-01: "I want title like this: Is your phone listening or selling your data? ... that
+engage people"). The title is a question the viewer has already wondered about, about THEIR life ("your phone", "your data", "your
+password"), that they can't answer yet and want to. Best is the either/or question with two answers they half-believe, where the video
+shows which one (or that it's neither):
+   "Is Your Phone Listening or Selling Your Data?", "Does Google Read Every Page When You Search?", "Why Do Those Shoes Follow You
+   Everywhere?", "Is Deleting a File Really Deleting It?", "Who Picks the Ad You See in 0.1 Seconds?".
+The video must answer the question clearly by the end, and the answer must be true. Use another shape below only when it is clearly
+stronger for this topic. It sells the question, not the answer: never a summary of the video and never
 "X explained", "Introduction to X", "How X works", "What is X" or "X in 60 seconds".
 1. Open a curiosity gap: a surprising fact, a bold claim or a "why" the viewer can't answer yet. The video answers it.
    Good: "Your Game Is Lying to You About Lag". Bad: "How Multiplayer Games Handle Network Latency".
@@ -211,8 +220,21 @@ The title's only job is to make the right viewer click. It sells the question, n
    "database"), so search still finds it; the tags and the description carry the rest of the search terms.
 6. Title, thumbnail and beat 1 tell one story: the title asks, the first line pulls the viewer in with the same moment (S1), and the
    video pays it off.
-7. Think of 5 titles of different shapes and keep the one a stranger scrolling past would most likely click and that is still true.
+7. Think of 5 titles, at least 3 of them curious questions, and keep the one a stranger scrolling past would most likely click and
+   that is still true (a question unless another shape is clearly stronger).
    In youtube.json also list the other 4 as "title_options", so the owner can swap one in.
+<!-- end -->
+
+<!-- part: thumbnails -->
+# Thumbnails (owner, 2026-12-01: "thumbnail should also be like this curious question. That engage people")
+The thumbnail's big hook is a curious question too, the same question as the title but shorter, so the two work together:
+1. 2 to 6 words, a question that ends in "?", about the viewer ("your", "you") or a thing they use every day:
+   "Listening or selling?", "Is your phone spying?", "Who sold your click?", "Does Google read everything?".
+2. The either/or form works best: two answers the viewer half-believes ("Listening or selling?"). Put the 1-3 punch words on the
+   marker.
+3. Never the full title, never the answer, never a statement or a label. The picture shows the mystery (both suspects, a question mark,
+   something being watched), not the explanation.
+4. True to the video: it asks exactly what the video answers.
 <!-- end -->
 
 <!-- part: tags -->

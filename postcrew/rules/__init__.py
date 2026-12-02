@@ -45,3 +45,8 @@ def editor():
 def pictures():
     """The drawing step, which gets finished words: pictures, title and tags."""
     return text("pictures", "titles", "tags")
+
+
+def thumbnails():
+    """The thumbnail designer (render/thumb.py): its hook and the title it goes with."""
+    return text("thumbnails", "titles")
