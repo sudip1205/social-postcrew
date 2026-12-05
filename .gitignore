@@ -26,3 +26,6 @@ build/
 
 # UI asset build (scripts/build_ui_assets.py): the compiled output in postcrew/studio/static is committed, the tools are not
 design/.build/
+
+# the owner's bought Keyframes pack (private, never published; 2026-12-05)
+full-visual-*.zip
