@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1] / "postcrew"
 
 class RulesFileTests(unittest.TestCase):
     def test_the_file_has_the_plan_script_and_tag_parts(self):
-        self.assertEqual(set(rules.parts()), {"plan", "script", "editor", "pictures", "thumbnails", "titles", "tags"})
+        self.assertEqual(set(rules.parts()), {"plan", "script", "editor", "pictures", "thumbnails", "titles", "tags", "stage"})
         for key in ("Who is talking", "Technical depth", "No code unless asked", "No colon", "The camera", "nameOn"):
             self.assertIn(key, rules.script())
         self.assertIn("read it out loud", rules.words())

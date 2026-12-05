@@ -3,8 +3,8 @@
 This file is the ONLY source of rules for planning and writing videos. The agents read it on every run; nothing in their code adds rules
 of its own. Change a rule here and the next plan or script follows it. Each rule says when and why the owner asked for it.
 
-The file has seven parts. Plans get "Plan rules", "Titles" and "YouTube tags". The script writer gets "Script rules" (the words), the
-script editor "The script editor", and the drawing step "Picture rules", "Titles" and "YouTube tags", and the thumbnail designer "Thumbnails" and "Titles".
+The file has eight parts. Plans get "Plan rules", "Titles" and "YouTube tags". The script writer gets "Script rules" (the words), the
+script editor "The script editor", and the drawing step "Picture rules", "Titles" and "YouTube tags", the thumbnail designer "Thumbnails" and "Titles", and the Stage look's scene planner "Stage rules", "Titles" and "YouTube tags".
 
 <!-- part: plan -->
 # Plan rules
@@ -123,6 +123,36 @@ Robotic -> human (from a script the owner rejected):
   pairs have to move, and every cat goes to the same machine. That's called the shuffle."
 - "Each chunk lives on three machines. A master remembers where." -> "Cheap machines break all the time. So every chunk is copied to
   three machines, and one boss machine, the master, keeps a list of where each copy is."
+
+## S8. Visual first: the Full Visual method (owner, 2026-12-05: "script writing can also change and take priority of this visual first. if script writing technique is there use that")
+From the owner's Keyframes "Full Visual" pack (its transcript skill). S1 to S7 still hold; these sharpen them.
+1. Find the wrong picture before writing a line: the viewer's mistaken idea in five words ("the screen feels my finger", "the cache
+   stores everything", "delete really deletes"). The script exists to break it. A topic with no wrong picture uses the question
+   everyone has heard and nobody can answer.
+2. The hook names the thing in its first three words, in words people already use, and holds ONE idea, absolute and concrete, every
+   word true. Kinds that worked: the impossible feat ("Your phone screen reacts to the lightest brush of your finger and ignores a pen
+   pressed as hard as you can. So what is it actually feeling?"), the belief turned over ("Your phone screen can't feel your finger."),
+   the news said big and plain, the stakes ("X wants you to stop owning Y. So ..."), the question people already have ("How does
+   Google answer in a fifth of a second?"). Losers: "Have you ever wondered", two ideas in one hook, a spec as the first fact, jargon
+   the viewer has never heard, a claim that is not quite true.
+3. Give the answer away early, by about the tenth second: "it isn't really X, it's Y." The strange new phrase is the next question,
+   so nothing is lost.
+4. One lived scene carries the mechanism ("Imagine it's winter and you're answering a call with your gloves on.") and comes back, so the
+   viewer never loses where they are.
+5. One picture held all the way: every new idea goes onto the same picture (the grid, the map, the request travelling). Switching
+   metaphors every sentence loses people.
+6. Every sentence can be drawn: each noun is a real thing (a phone, a server, a table row, a number that runs, a layer of the screen),
+   each verb is something done to it on screen. A sentence nobody could draw ("this is very important") is rewritten or cut.
+7. A second layer: "But ..." (the case where it fails, or the trick on top), which proves the mechanism, then "That's also why ..." pays
+   it off in the viewer's own life.
+8. The close echoes the first sentence, resolved ("So your screen never felt your finger."). A line the viewer can act on or send is
+   welcome ("send this to someone whose phone never works with wet hands"); the recorded outro still does like and subscribe.
+9. Shapes that worked: the everyday mechanism (the impossible feat, the viewer's question, the answer early, the lived scene, the chain
+   of physical events one per sentence, "But...", the close); news to mechanism (the news straight with who and one number, why you care,
+   the method's name, the explanation on one picture, the catch with its number); the straight concept (start from the naive version
+   and let each problem force the next piece, one concrete case from start to finish, one worked example with plain numbers, one honest
+   caveat); the objection chain (the simple answer, then the objection a smart viewer would raise, then the deeper answer; three or four
+   objections make a video).
 <!-- end -->
 
 <!-- part: editor -->
@@ -247,4 +277,50 @@ Write 15-25 tags, most important first, all about THIS video's topic:
 5. the audience's goal ("coding interview question", "learn algorithms") and the format ("animated explanation", "shorts").
 Use the tags the top videos use where they fit. Lower case, no "#", no channel name, no tags about other topics, no single generic words
 alone ("video", "tech", "learn"), each at most 30 characters, all together under 480 characters.
+<!-- end -->
+
+<!-- part: stage -->
+# Stage rules (the Stage look's scene plan; owner, 2026-12-05)
+
+The owner bought the Keyframes "Full Visual" pack: "I want postcrew videos to make with the new visual themes ... mainly for 2d but
+interactive video ... use as much as we can of those visual style", and it "burns tokens fast". So the look is kept and the expense is not:
+the pack codes every scene of every video with its own agent; here every scene is one template from a fixed library (the catalog below),
+filled in one plan. A voice explains; the screen is the explanation. A word-by-word caption on top says each word as it is spoken with one
+boxed key word per line, and under it the real thing the sentence is about changes on the word that changes it. Someone with the sound off
+follows the whole argument.
+
+## G1. Scenes
+- A scene is one sentence group: consecutive beats ("beats": [first, last], 1-based, every beat in exactly one scene, in order).
+- The first scene is the hook and holds beat 1 only. Its picture is full and already moving at frame 0, and its key word lands the one
+  big move (the engine punches the picture on it); choose the template whose first frame already says the idea with the sound off.
+- A new real thing for every sentence group: never the same template three scenes in a row, and at least four different templates in a
+  video. A thread object (the phone, the request, the database) may come back, never as the main picture twice in a row.
+- The last scene returns to the first scene's picture, resolved (the same template and things, now answered).
+
+## G2. Real things, the mechanism working
+- Real things only: real devices (phone, laptop, server, database, router, card, chip...), real product logos by name (postgres, redis,
+  stripe, visa, aws, google, docker...), real screens (a chat, a search box, a browser with its network panel), real tables and real
+  numbers. Never a metaphor where the real thing exists.
+- Show the mechanism working: the request travels, the row is found, the cell lights, the number runs. An idea told instead of shown is
+  a failed scene.
+- One focus at a time. The invisible part (the signal, the packet, the hit, the key) gets the accent colour for the whole video; everything
+  else keeps its real colour, so the accent is what pulls the eye.
+- A change of state happens to the thing already on screen (it lights, fails, dims, counts): it is never swapped for another.
+- A number is never static: it is a "count" (or "fill", "draw") step that lands on its word.
+
+## G3. Steps land on words
+- A step is {"word", "do", ...}: the word must be SPOKEN in that scene's own beats (one word, as written; "nth" for its second time).
+  The event lands on that word: a packet arrives, a row appears, a number lands.
+- Something meaningful changes on nearly every key phrase: at least one step per sentence, the first ten seconds busiest. Nothing holds
+  still for more than about a second (the engine adds a slow push-in, but a push-in alone is not an explanation).
+- Only the verbs a template lists, only targets that exist in its params (node ids, layer names, cluster labels, event labels).
+
+## G4. Key words (the caption's boxed word)
+- "keys": the words that carry the argument, about one per five spoken words: numbers, names, the verb that carries the idea. Read alone,
+  top to bottom, the key words are the argument. Each must be a word said in that scene. Never "the", "a", "it", "this".
+
+## G5. Never (each was rejected on a real reel)
+Pills and badges with a dot, coloured status labels, step-number cards, a headline that repeats the caption, rows of coloured bars to
+compare (use compare, or the real artifact), dashed connector lines, four cards at once, fake apps when the real one exists, text that
+says what the picture should show. On-screen text is short: a label of a few words, never a sentence.
 <!-- end -->

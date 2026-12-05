@@ -50,3 +50,8 @@ def pictures():
 def thumbnails():
     """The thumbnail designer (render/thumb.py): its hook and the title it goes with."""
     return text("thumbnails", "titles")
+
+
+def stage():
+    """The Stage look's scene planner (owner, 2026-12-05): its rules, the titles and the tags."""
+    return text("stage", "titles", "tags")

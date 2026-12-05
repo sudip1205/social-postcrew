@@ -5,6 +5,12 @@ ticked looks are saved (state "factory-styles") and used both by the Factory cha
 only those, as the skill's references/mixing-styles.md says, and `npm run make` refuses any other look.
 """
 STYLES = {   # owner, 2026-11-21: "on factory only keep single blue and isometric pastel and remove all other option"
+    # owner, 2026-12-05: "I want postcrew videos to make with the new visual themes" (the Keyframes Full Visual pack, without its token bill)
+    "stage": {"label": "Stage (Full Visual)", "icon": "subtitles",
+              "what": "the Full Visual reel look: a word-by-word caption on top with one boxed key word, and under it the real thing each "
+                      "sentence is about (devices, logos, screens, tables, numbers that run) moving on its words, on a dark stage; scenes "
+                      "come from a fixed library, so no tokens are spent drawing (shorts-factory/engine/stage). Shorts only; a long "
+                      "video is drawn in Isometric"},
     "signal": {"label": "Signal (blue)", "icon": "insights",
                "what": "the blue look, rendered by the Tech Glow engine (navy glow, icon tiles, light-pulse connectors; owner, 2026-11-15) with "
                        "glowing glass 3D bars and objects, like the published Binary Search Short (owner, 2026-11-17)"},
@@ -31,8 +37,8 @@ VARIANTS = {
 }
 DEFAULT_VARIANT = "pastel"
 SOLO = "3d"   # the retired 3D look (video-engine): no longer offered, kept so old episodes still read
-SOLOS = ("signal", "iso", "sketch")   # every look makes the whole video by itself: one is ticked at a time
-DEFAULT = ["iso"]   # owner, 2026-11-15: "this video style is perfect and the timing of shorts are perfect. keep it consistent"
+SOLOS = ("stage", "signal", "iso", "sketch")   # every look makes the whole video by itself: one is ticked at a time
+DEFAULT = ["stage"]   # owner, 2026-12-05: "I want postcrew videos to make with the new visual themes" (was iso since 2026-11-15)
 STATE = "factory-styles"
 
 
@@ -87,6 +93,10 @@ def is_sketch(styles):
     return list(styles) == ["sketch"]
 
 
+def is_stage(styles):
+    return list(styles) == ["stage"]
+
+
 def variant_line(v):
     """What the Script Writer is told about the Isometric variation."""
     if v == "auto":
@@ -99,6 +109,11 @@ def variant_line(v):
 
 def instruction(styles, variant_id=None):
     """The line the Script Writer (and the Factory chat) gets about the looks."""
+    if is_stage(styles):
+        return ("LOOK ticked in the Factory: Stage (Full Visual). Do NOT write code: the words go in shorts-factory/episodes/<slug>/script.json "
+                "({\"style\": \"stage\", \"topic\", \"format\": \"short\", \"beats\": [{\"say\"}...]}) and the pictures in stage.json, one "
+                "template per sentence group from shorts-factory/engine/stage/catalog.json (rules part \"stage\"). Run "
+                "`node pipeline/make-stage.mjs episodes/<slug> --check` until it passes (free), then `npm run make -- episodes/<slug>`.")
     if is_sketch(styles):
         return ("LOOK ticked in the Factory: Sketch Screens (shorts-factory/styles/sketch-screens): hand-drawn people, real devices with "
                 "live screens, neon line art on a dark board. script.json \"style\": \"sketch\".")

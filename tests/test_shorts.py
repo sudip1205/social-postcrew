@@ -169,8 +169,9 @@ class FactoryStylesTests(unittest.TestCase):
         """Owner, 2026-11-21: only two looks, Signal (blue) and Isometric, one at a time; Isometric has a variation."""
         from postcrew import factory_styles as fs
         with TempWorkspace() as ws:
-            self.assertEqual(fs.ticked(ws), ["iso"])   # Isometric Pastel by default (owner, 2026-11-15; was the blue look)
-            self.assertEqual([o["id"] for o in fs.options(ws)], ["signal", "iso", "sketch"])
+            self.assertEqual(fs.ticked(ws), ["stage"])   # the Stage (Full Visual) look by default (owner, 2026-12-05; was Isometric)
+            self.assertEqual([o["id"] for o in fs.options(ws)], ["stage", "signal", "iso", "sketch"])
+            self.assertIn("make-stage.mjs", fs.instruction(["stage"]))
             self.assertEqual(fs.save(ws, ["code", "signal", "nope"]), ["signal"])   # the retired looks are not saved
             self.assertEqual([o["id"] for o in fs.options(ws) if o["on"]], ["signal"])
             for bad in ([], ["3d"], ["signal", "iso"]):

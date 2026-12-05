@@ -23,7 +23,7 @@ from .. import rules
 from ..yt_tags import merge as merge_tags, problems as tag_problems
 
 KITS = {"iso": "iso-pastel", "blue": "tech-glow", "sketch": "sketch-screens"}   # look -> shorts-factory/styles/<kit>
-LOOK_NAMES = {"iso": "Isometric Pastel", "blue": "Signal (blue), Tech Glow", "sketch": "Sketch Screens"}
+LOOK_NAMES = {"iso": "Isometric Pastel", "blue": "Signal (blue), Tech Glow", "sketch": "Sketch Screens", "stage": "Stage (Full Visual)"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")
 WRITER_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Bash(npm run variety:*)", "Bash(python3 algo/*)", "Bash(python3 -I algo/*)"]
 SKILL = ".claude/skills/explainer-short-style"
@@ -255,6 +255,10 @@ class ShortsWriter(Agent):
         if fmt == "long" and factory_styles.is_sketch(factory_styles.ticked(ctx.ws)):
             # Sketch Screens is a vertical look (one tall 1080-wide world): a 16:9 long video is drawn in Isometric, which has a 16:9 layout
             return self._plan_iso(ctx, root, ep, slug, subject, topic, guidance)
+        if factory_styles.is_stage(factory_styles.ticked(ctx.ws)):   # Stage (owner, 2026-12-05): the Full Visual look, no per-video code
+            if fmt == "long":   # a vertical look: a 16:9 long video is drawn in Isometric
+                return self._plan_iso(ctx, root, ep, slug, subject, topic, guidance)
+            return self._plan_stage(ctx, root, ep, slug, subject, topic, guidance)
         if factory_styles.is_iso(factory_styles.ticked(ctx.ws)):   # Isometric Pastel: Claude writes the animation (owner, 2026-11-14)
             return self._plan_iso(ctx, root, ep, slug, subject, topic, guidance)
         if factory_styles.is_sketch(factory_styles.ticked(ctx.ws)):   # Sketch Screens (owner, 2026-11-26: realism, hand-drawn, real screens)
@@ -295,12 +299,14 @@ class ShortsWriter(Agent):
                 "kind": script.get("kind") or "", "style": script.get("style") or "", "code_scenes": sum(1 for sc in script.get("scenes") or [] if sc.get("type") in CODE_SCENES),
                 "story_problems": story_problems(script), "ticked": factory_styles.ticked(ctx.ws)}
 
-    def _narration(self, ctx, topic, subject, guidance):
-        """The spoken words of a Short, written and edited on their own before anything is drawn (agents/narration.py)."""
+    def _narration(self, ctx, topic, subject, guidance, extra=""):
+        """The spoken words of a Short, written and edited on their own before anything is drawn (agents/narration.py). extra: what the
+        look needs the words to point at (the Stage look's pictures)."""
         from . import narration
         notes = [str(g) for g in guidance or []]
         about = narration.brief(topic, subject or ctx.cat.get("label", ""), topic.get("owner_plan"), _recent(ctx), notes)
         about += f"\nCategory: {ctx.cat['label']}: {ctx.cat.get('brief', '')}" if getattr(ctx, "cat", None) else ""
+        about += f"\n{extra}" if extra else ""
         told = narration.write(lambda system, prompt, schema: self.ask(ctx, system, prompt, schema), about, SHORT_MIN_WORDS_ISO,
                                SHORT_MAX_WORDS_ISO, log=lambda m: ctx.run.event(self.id, "narration", m))
         if told["problems"]:
@@ -308,6 +314,40 @@ class ShortsWriter(Agent):
         if not told["beats"]:
             raise AgentError("the narration writer returned no beats")
         return told
+
+    def _plan_stage(self, ctx, root, ep, slug, subject, topic, guidance=None, says=None):
+        """The Stage look (owner, 2026-12-05): the Full Visual reel style without its token bill. The words come from the narration
+        writer (or are the approved ones: says), one call plans the pictures from the scene library (agents/stage.py), the free check
+        draws the storyboard, and make-stage.mjs renders it with no model."""
+        from . import stage
+        if not (root / "engine" / "stage" / "catalog.json").exists() or not (root / "pipeline" / "make-stage.mjs").exists():
+            raise AgentError(f"the Stage engine is not in {root}: update the Shorts factory (engine/stage, pipeline/make-stage.mjs)", fatal=True)
+        ep.mkdir(parents=True, exist_ok=True)
+        for f in ("stage.json", "youtube.json"):
+            (ep / f).unlink(missing_ok=True)
+        notes = [str(g) for g in guidance or []]
+        hooks = []
+        if says is None:
+            told = self._narration(ctx, topic, subject, guidance, extra=stage.pictures_hint(stage.catalog(root)))
+            says, hooks = [b["say"] for b in told["beats"]], told["hook_options"]
+        (ep / "script.json").write_text(json.dumps({"style": "stage", "topic": subject, "format": "short", "hook_options": hooks,
+                                                    "beats": [{"say": x} for x in says]}, ensure_ascii=False, indent=2) + "\n")
+        about = "\n".join(x for x in [f"Topic: {subject}" if subject else "",
+                                      f"Angle: {topic.get('angle')}" if topic.get("angle") and topic.get("angle") != subject else "",
+                                      f"Category: {ctx.cat['label']}: {ctx.cat.get('brief', '')}" if getattr(ctx, "cat", None) else "",
+                                      ("Recent videos (do not repeat their title): " + "; ".join(_recent(ctx))) if _recent(ctx) else ""] if x)
+        got = stage.plan(lambda system, prompt, schema: self.ask(ctx, system, prompt, schema), root, ep, slug, says, about, notes,
+                         log=lambda m: ctx.run.event(self.id, "stage", m))
+        problems = got["problems"]
+        if not problems:   # the storyboard for the Factory (free: stills in headless Chrome)
+            problems, _ = stage.check(root, ep, fast=False)
+        said = " ".join(says)
+        meta = got["meta"]
+        return {"slug": slug, "episode": str(ep), "skill": skill_version(root), "title": meta.get("title", ""), "description": meta.get("description", ""),
+                "tags": meta.get("tags") or [], "scene_count": len(says), "narration": said[:4000], "words": len(said.split()), "long": False,
+                "kind": "stage", "style": "stage", "look": "stage", "code_scenes": 0, "story_problems": [], "ticked": ["stage"],
+                "storyboard_errors": problems, "word_budget": SHORT_MAX_WORDS_ISO, "storyboard": str(ep / "build-stage" / "storyboard.png"),
+                "stage_scenes": len(got["plan"].get("scenes") or [])}
 
     def _claude(self, ctx, prompt, tools, cwd, add_dirs=()):
         """One Claude Code session (the agent's model and budget from Settings): writes files with the given tools, answers DONE."""
@@ -501,6 +541,8 @@ class ShortsWriter(Agent):
         The beats (every word, in order) and the approved voice stay; only explainer.js is drawn again in the new kit. The desk keeps its
         approvals and is told the new look."""
         from .. import voice_desk
+        if look == "stage" and slug:   # the approved words, drawn again in the Stage look (owner, 2026-12-05)
+            return self._restage(ctx, root, slug, guidance)
         if look not in KITS or not slug:   # Isometric, Signal or Sketch Screens (owner, 2026-11-28: Make video in Sketch failed)
             raise AgentError(f"cannot redraw this script in the {look} look", fatal=True)
         ep = voice_desk._root(ctx.ws) / "episodes" / slug
@@ -555,6 +597,31 @@ class ShortsWriter(Agent):
             voice_desk._save_desk(ep, d)
         return out
 
+    def _restage(self, ctx, root, slug, guidance=None):
+        """An approved script (any canvas look) drawn again in the Stage look: the beats and the voice stay, the pictures are planned anew."""
+        from .. import voice_desk
+        ep = voice_desk._root(ctx.ws) / "episodes" / slug
+        try:
+            before = json.loads((ep / "script.json").read_text())
+        except (OSError, ValueError) as e:
+            raise AgentError(f"the approved script is missing: {e}", fatal=True)
+        d0 = voice_desk.desk(ep)
+        says = d0.get("approved_beats") or [str(b.get("say") or "") for b in before.get("beats") or []]
+        if not [x for x in says if x.strip()]:
+            raise AgentError("the approved script has no beats to draw again", fatal=True)
+        topic = dict((ctx.outputs.get("topic") or {}))
+        out = self._plan_stage(ctx, root, ep, slug, topic.get("topic") or before.get("topic") or "", topic, guidance, says=says)
+        after = json.loads((ep / "script.json").read_text())
+        after.update({k: before[k] for k in ("hook_options", "topic") if k in before}, style="stage")
+        (ep / "script.json").write_text(json.dumps(after, ensure_ascii=False, indent=2) + "\n")
+        out.update(reused=True, restyled="stage")
+        d = voice_desk.desk(ep)
+        if d:
+            d["writer"] = {k: v for k, v in out.items() if not str(k).startswith("_")}
+            d.setdefault("history", []).append({"restyled": "stage", "at": time.time()})
+            voice_desk._save_desk(ep, d)
+        return out
+
     def validate(self, ctx, out):
         p = []
         if not out.get("reused"):   # a script already approved on the Voice desk is not sent back
@@ -569,7 +636,7 @@ class ShortsWriter(Agent):
             ctx and ctx.run.event(self.id, "warning", "youtube.json: " + "; ".join(tag_problems(out.get("tags"))), level="warning")
         if not out.get("scene_count"):
             p.append("script.json has no scenes")
-        if out.get("style") == "iso":
+        if out.get("style") in ("iso", "stage"):
             p += [f"storyboard check: {e}" for e in (out.get("storyboard_errors") or [])[:8]]
             if out.get("words", 0) > out.get("word_budget", SHORT_MAX_WORDS_ISO):
                 p.append(f"the narration has {out['words']} words, over the budget of {out['word_budget']}: merge or cut beats in script.json")
