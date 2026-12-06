@@ -206,17 +206,19 @@ FIT = """
 (function(){var h=document.querySelector('h1'),g=document.querySelector('.gfx'),inner=document.querySelector('.g'),s=[190,176,164,152,142,132,122,112,104,96],i=0;
 // the hook as big as it fits in at most three lines and 600 px, so the picture keeps at least 760 px
 for(;i<s.length;i++){document.documentElement.style.setProperty('--hs',s[i]+'px');var r=h.getBoundingClientRect();
-  var lines=Math.round(r.height/(s[i]*1.02));var wide=[].some.call(h.querySelectorAll('mark'),function(m){return m.getBoundingClientRect().width>960;});
+  var lines=Math.round(r.height/(s[i]*1.02));var wide=[].some.call(h.querySelectorAll('mark'),function(m){return m.getBoundingClientRect().width>960;})||h.scrollWidth>h.clientWidth+2;   // a long word never runs off the edge
   if(lines<=3&&r.height<=600&&!wide&&g.clientHeight>=760)break;}
 var n=document.querySelector('.num');if(n){var k=340;while(n.scrollWidth>940&&k>140){k-=20;document.documentElement.style.setProperty('--ns',k+'px');}}
 // the graphic grows to fill its space (up to 1.6x), never past it
 var gw=g.clientWidth-20,gh=g.clientHeight-(document.querySelector('.hlabel')?110:30),iw=inner.scrollWidth,ih=inner.scrollHeight;
 var k2=Math.min(2.2,gw/iw,gh/ih);inner.style.transform='scale('+k2+')';
 var st=document.querySelector('.sticker');if(st){   // in the gap above the picture, else below it, else bottom-left; never on the hook or the picture
-  var ir=inner.getBoundingClientRect(),hb=h.getBoundingClientRect().bottom,sh=st.getBoundingClientRect().height+30,br=document.querySelector('.brand').getBoundingClientRect().top;
+  // the picture's real extent: its captions can hang outside its box
+  var ext=function(){var r=inner.getBoundingClientRect(),t=r.top,b=r.bottom;[].forEach.call(inner.querySelectorAll('*'),function(c){var q=c.getBoundingClientRect();if(q.height){t=Math.min(t,q.top);b=Math.max(b,q.bottom);}});return {top:t,bottom:b};};
+  var ir=ext(),hb=h.getBoundingClientRect().bottom,sh=st.getBoundingClientRect().height+30,br=document.querySelector('.brand').getBoundingClientRect().top;
   if(ir.top-hb>=sh){document.documentElement.style.setProperty('--sy',(hb+(ir.top-hb-sh)/2+10)+'px');}
   else if(br-ir.bottom>=sh){document.documentElement.style.setProperty('--sy',(ir.bottom+(br-ir.bottom-sh)/2+10)+'px');}
-  else{k2=Math.min(k2,(gh-sh)/ih);inner.style.transform='scale('+k2+')';ir=inner.getBoundingClientRect();document.documentElement.style.setProperty('--sy',(ir.bottom+8)+'px');}}
+  else{k2=Math.min(k2,(gh-sh)/ih);inner.style.transform='scale('+k2+')';ir=ext();document.documentElement.style.setProperty('--sy',(ir.bottom+8)+'px');}}
 var ok=document.querySelector('.t').scrollHeight<=1922&&k2>0.55;
 document.title=ok?'FIT':'OVERFLOW '+(g.scrollHeight-g.clientHeight);})();
 """
