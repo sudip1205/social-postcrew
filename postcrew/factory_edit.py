@@ -40,14 +40,21 @@ def _root(ws):
     return voice_desk._root(ws)
 
 
-def _ep(ws, slug):
+def _ep(ws, slug, drawing=True):
+    """The episode folder. drawing=False also takes a Stage video (stage.json, owner 2026-12-06: "my last video did not create a
+    thumbnail, I do not see to download"): it opens in Edit video to watch, download, make its thumbnail, render again and approve,
+    but its frames are not edited by hand or AI here."""
     slug = str(slug or "")
     if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,120}", slug):
         raise ValueError("no such video")
     ep = _root(ws) / "episodes" / slug
-    if not (ep / "explainer.js").exists():
+    if not (ep / "explainer.js").exists() and (drawing or not is_stage(ep)):
         raise ValueError("this video has no animation to edit (only Isometric and Signal videos can be edited here)")
     return ep
+
+
+def is_stage(ep):
+    return (Path(ep) / "stage.json").exists() and not (Path(ep) / "explainer.js").exists()
 
 
 def _read(p, default):
@@ -142,7 +149,7 @@ def keep_thumbnail(ws, slug, post):
     """A copy of the thumbnail in the episode folder on the AI lab (episodes/<slug>/thumbnail.jpg), next to its video."""
     try:
         if post and post.get("poster_image") and (ws.root / post["poster_image"]).exists():
-            shutil.copy2(ws.root / post["poster_image"], _ep(ws, slug) / "thumbnail.jpg")
+            shutil.copy2(ws.root / post["poster_image"], _ep(ws, slug, drawing=False) / "thumbnail.jpg")
     except (OSError, ValueError):
         pass
 
@@ -150,7 +157,7 @@ def keep_thumbnail(ws, slug, post):
 def thumbnail(ws, slug):
     """Design the thumbnail again (render/thumb.py): it replaces the Queue's poster, so the upload sets it on YouTube."""
     from .agents.yt_publish import designed_thumbnail
-    ep = _ep(ws, slug)
+    _ep(ws, slug, drawing=False)
     post = _post(ws, slug, _plan(ws, slug))
     if not post:
         raise ValueError("this video is not in the Queue")
@@ -174,8 +181,9 @@ def thumbnail(ws, slug):
 
 
 def view(ws, slug):
-    ep = _ep(ws, slug)
-    T = timing(ep)
+    ep = _ep(ws, slug, drawing=False)
+    stage = is_stage(ep)
+    T = None if stage else timing(ep)
     item = _plan(ws, slug) or {}
     post = _post(ws, slug, item)
     st, hist = _state(ep), _history(ep)
@@ -188,13 +196,14 @@ def view(ws, slug):
     script = _read(ep / "script.json", {})
     return {
         "slug": slug, "title": item.get("title") or (post or {}).get("topic") or slug, "plan_id": item.get("id"), "plan_state": item.get("state"),
-        "ready": bool(T), "width": (T or {}).get("W"), "height": (T or {}).get("H"), "duration": (T or {}).get("duration"),
-        "end": (T or {}).get("end"), "sections": sections,
-        "page": f"/factory-edit/{slug}/page.html?v={int((ep / 'explainer.js').stat().st_mtime)}",
+        "kind": "stage" if stage else "canvas",
+        "ready": bool(T) or stage, "width": (T or {}).get("W") or (1080 if stage else None), "height": (T or {}).get("H") or (1920 if stage else None),
+        "duration": (T or {}).get("duration"), "end": (T or {}).get("end"), "sections": sections,
+        "page": None if stage else f"/factory-edit/{slug}/page.html?v={int((ep / 'explainer.js').stat().st_mtime)}",
         "video": f"/factory-out/{slug}-hyperframes.mp4?v={int(video.stat().st_mtime)}" if video else None,
         "edits": _read(ep / "edits.json", {}),
-        "theme": script.get("variant") or "pastel" if script.get("style", "iso") == "iso" else None,
-        "themes": factory_plans.themes() if script.get("style", "iso") == "iso" else [],
+        "theme": script.get("variant") or "pastel" if script.get("style", "iso") == "iso" and not stage else None,
+        "themes": factory_plans.themes() if script.get("style", "iso") == "iso" and not stage else [],
         "history": [dict({k: h.get(k) for k in ("n", "at", "command", "frames", "sections", "result", "undone", "cost_usd")},
                          problems=[_plain(x) for x in h.get("problems") or []]) for h in hist][::-1][:30],
         "changed": bool(st.get("changed")), "rendered_at": st.get("rendered_at"), "approved_at": st.get("approved_at"),
@@ -465,14 +474,18 @@ def undo(ws, slug):
 
 # ---------- render again, approve ----------
 def render(ws, slug):
-    """Record the video again with every change; the approved voice is kept. The Queue's copy is replaced."""
-    ep = _ep(ws, slug)
+    """Record the video again with every change; the approved voice is kept. The Queue's copy is replaced. A Stage video is
+    recorded from its stage.json again (no AI call)."""
+    ep = _ep(ws, slug, drawing=False)
     root = _root(ws)
+    stage = is_stage(ep)
 
     def go():
-        _fix_look(ws, ep)   # never record a light theme drawn dark
+        if not stage:
+            _fix_look(ws, ep)   # never record a light theme drawn dark
+        cmd = ["node", "pipeline/make-stage.mjs", f"episodes/{slug}"] if stage else ["npm", "run", "make", "--", f"episodes/{slug}"]
         try:
-            r = subprocess.run(["npm", "run", "make", "--", f"episodes/{slug}"], cwd=str(root), capture_output=True, text=True, timeout=3600)
+            r = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, timeout=3600)
         except subprocess.TimeoutExpired:
             raise ValueError("the render did not finish within an hour")
         (ep / "edit").mkdir(exist_ok=True)
@@ -508,7 +521,7 @@ def render(ws, slug):
 def approve(ws, slug):
     """The owner approves the edited video: only now is it ready for upload (Queue status "approved"), and the plan is made."""
     from . import factory_plans, rewards
-    ep = _ep(ws, slug)
+    ep = _ep(ws, slug, drawing=False)
     if (_jobs.get(slug) or {}).get("done", 1) is None:
         raise ValueError("the editor is still working on this video: wait for it to finish")
     if _state(ep).get("changed"):
@@ -533,7 +546,7 @@ def approve(ws, slug):
 def reopen(ws, slug):
     """Take an approved video back into the editor (before it is uploaded)."""
     from . import factory_plans
-    ep = _ep(ws, slug)
+    ep = _ep(ws, slug, drawing=False)
     item = _plan(ws, slug)
     post = _post(ws, slug, item)
     if post and post["status"] == "approved":

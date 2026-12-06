@@ -492,7 +492,8 @@ def view(ws):
     for i in load(ws)["items"]:
         # a made video stays on the list until it is uploaded, so it can still be edited (owner, 2026-11-24: "how to update once the
         # video is made?")
-        editable = bool(i.get("slug")) and (voice_desk._root(ws) / "episodes" / i["slug"] / "explainer.js").exists()
+        epd = voice_desk._root(ws) / "episodes" / i["slug"] if i.get("slug") else None
+        editable = bool(epd) and any((epd / f).exists() for f in ("explainer.js", "stage.json"))   # a Stage video opens to watch and approve
         if i.get("state") == "published" or (i.get("state") == "made" and not (editable and i.get("slug") in waiting)):
             made += 1
             th = voice_desk._root(ws) / "episodes" / i["slug"] / "thumbnail.jpg" if i.get("slug") else None
@@ -512,7 +513,7 @@ def view(ws):
                         row["theme"] = json.loads((ep / "script.json").read_text()).get("variant") or "pastel"
                     except (OSError, ValueError):
                         row["theme"] = "pastel"
-                row["editable"] = (ep / "explainer.js").exists() and i.get("state") in ("editing", "made")
+                row["editable"] = any((ep / f).exists() for f in ("explainer.js", "stage.json")) and i.get("state") in ("editing", "made")
             except ValueError:
                 row["episode"] = None
         out.append(row)

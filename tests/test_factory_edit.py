@@ -151,6 +151,39 @@ class EditorTests(unittest.TestCase):
             self.assertEqual((ep / "thumbnail.jpg").read_bytes(), b"jpg")
             self.assertTrue(factory_edit.view(ws, SLUG)["thumbnail"].startswith("/media/p1-thumb.jpg?v="))
 
+    def test_a_stage_video_opens_to_watch_make_its_thumbnail_render_and_approve(self):
+        """Owner, 2026-12-06: "my last video did not create a thumbnail, I do not see to download"."""
+        from postcrew.agents import publisher
+        with TempWorkspace() as ws:
+            root, ep = self._setup(ws)
+            (ep / "explainer.js").unlink()
+            (ep / "stage.json").write_text("{}")
+            (root / "out" / f"{SLUG}-hyperframes.mp4").write_bytes(b"v")
+            v = factory_edit.view(ws, SLUG)
+            self.assertEqual((v["kind"], v["ready"], v["page"], v["themes"]), ("stage", True, None, []))
+            self.assertTrue(v["video"].startswith(f"/factory-out/{SLUG}-hyperframes.mp4"))
+            for drawing in (lambda: factory_edit.page(ws, SLUG), lambda: factory_edit.save_edits(ws, SLUG, {}),
+                            lambda: factory_edit.ask(ws, SLUG, "bigger")):
+                with self.assertRaises(ValueError):
+                    drawing()
+            with mock.patch("postcrew.agents.yt_publish.designed_thumbnail", lambda ws_, cfg, w, out, llm=None: Path(out).write_bytes(b"jpg") and Path(out)):
+                factory_edit.thumbnail(ws, SLUG)
+                self.assertIsNone(_wait(SLUG)["error"])
+            self.assertEqual((ep / "thumbnail.jpg").read_bytes(), b"jpg")
+            cmds = []
+
+            def fake_run(cmd, **kw):
+                cmds.append(cmd)
+                return mock.Mock(returncode=0, stdout="30\n", stderr="")
+            with mock.patch.object(factory_edit.subprocess, "run", fake_run):
+                factory_edit.render(ws, SLUG)
+                self.assertIsNone(_wait(SLUG)["error"])
+            self.assertEqual(cmds[0], ["node", "pipeline/make-stage.mjs", f"episodes/{SLUG}"])
+            factory_edit.approve(ws, SLUG)
+            self.assertEqual(ws.queue()[0]["status"], "approved")
+            ctx = mock.Mock(options={"plan_id": "pl1"}, outputs={"writer": {"slug": SLUG}}, cfg=factory_plans._cfg(ws))
+            self.assertTrue(publisher._editable(ctx))
+
     def test_a_video_in_the_editor_is_never_due_for_upload(self):
         from postcrew.agents import publisher
         self.assertNotIn("editing", publisher.DUE)

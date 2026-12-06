@@ -263,7 +263,8 @@ def _editable(ctx):
         return False
     from .shorts import factory_dir
     slug = (ctx.outputs.get("writer") or {}).get("slug")
-    return bool(slug) and (factory_dir(ctx.cfg) / "episodes" / slug / "explainer.js").exists()
+    ep = factory_dir(ctx.cfg) / "episodes" / slug if slug else None
+    return bool(ep) and any((ep / f).exists() for f in ("explainer.js", "stage.json"))   # a Stage video too (owner, 2026-12-06)
 
 
 class PublisherAgent(Agent):

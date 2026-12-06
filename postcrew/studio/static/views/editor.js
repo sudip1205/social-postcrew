@@ -34,7 +34,7 @@ async function edLoad(first) {
   const was = ED.d, jobDone = was?.job && !was.job.done ? !d.job || d.job.done : false;
   ED.d = d;
   if (first) ED.edits = { texts: { ...(d.edits.texts || {}) }, hide: [...(d.edits.hide || [])], moves: { ...(d.edits.moves || {}) } };
-  if (first || jobDone || !document.getElementById("ed-frame")) edDraw();
+  if (first || jobDone || !document.getElementById(d.kind === "stage" ? "ed-video" : "ed-frame")) edDraw();
   else edDrawSide();
   if (jobDone && d.job) toast(d.job.error ? `Not done: ${d.job.error}` : d.job.what === "ai" ? "The AI changed the video: have a look" : d.job.what === "render" ? "Video rendered: watch it, then approve" : "Editor ready");
   clearTimeout(ED.poll);
@@ -48,6 +48,7 @@ const edSection = t => (ED.d?.sections || []).find(s => t >= s.t0 && t < s.t1);
 
 function edDraw() {
   const d = ED.d, box = document.querySelector("#ed-root > div");
+  if (d.kind === "stage") return edDrawStage(box);
   if (!d.ready) {
     box.innerHTML = `${edHead()}<div class="p-8 flex flex-col items-start gap-3">
       <p class="text-sm text-slate-700">${edBusy() ? `${icon("progress_activity", "text-sm animate-spin align-middle")} Preparing the editor: drawing every section once (a minute or two)…` : "This video was made before the editor existed. Prepare it once: the editor draws every section and times it to your approved voice."}</p>
@@ -97,6 +98,22 @@ function edDraw() {
   edWireHead();
   edWire();
   edDrawSide();
+}
+
+// a Stage video (owner, 2026-12-06: "my last video did not create a thumbnail, I do not see to download"): watch it, download it,
+// make its thumbnail, render it again and approve it; its frames are not edited here
+function edDrawStage(box) {
+  const d = ED.d;
+  box.innerHTML = `${edHead()}
+    <div class="flex-1 min-h-0 flex flex-col items-center gap-3 p-4 overflow-auto">
+      ${d.video ? `<video id="ed-video" src="${esc(d.video)}" controls preload="metadata" class="rounded-xl shadow bg-black w-[340px] max-w-full" style="aspect-ratio:${d.width}/${d.height}"></video>
+        <a href="${esc(d.video)}" download="${esc(ED.slug)}.mp4" class="${BTN.secondary}">${icon("download")}<span>Download video</span></a>`
+        : `<p id="ed-video" class="text-sm text-slate-600 p-6">${icon("movie", "text-slate-400 align-middle")} There is no rendered video yet: press Render the video.</p>`}
+      <p class="text-xs text-slate-500 max-w-md text-center">${tip("Stage look", "This look is drawn from the picture plan (stage.json), so its frames are not edited here. Watch it, make its thumbnail, render it again or approve it.")}: watch it here, then approve it for upload.</p>
+    </div>
+    <div id="ed-foot" class="border-t border-slate-200 bg-white px-4 py-3"></div>`;
+  edWireHead();
+  edDrawFoot();
 }
 
 function edHead() {
@@ -369,7 +386,7 @@ async function edAsk() {
 function edDrawFoot() {
   const f = document.getElementById("ed-foot"), d = ED.d;
   if (!f) return;
-  const busy = edBusy(), rendering = busy && d.job.what === "render", approved = d.plan_state === "made" || d.post?.status === "approved";
+  const busy = edBusy(), rendering = busy && d.job.what === "render", approved = d.post ? d.post.status === "approved" : d.plan_state === "made";
   const changed = d.changed || ED.dirty;
   const where = approved ? `${icon("check_circle", "text-emerald-600 align-middle")} Approved: it is in the Queue, ready for upload.`
     : rendering ? `${icon("progress_activity", "text-sm animate-spin align-middle")} Rendering the video with your changes (several minutes)…`
@@ -386,7 +403,8 @@ function edDrawFoot() {
     ${theme}
     ${thumbBox}
     <p class="text-sm text-slate-700 flex-1 min-w-[16rem]">${where}${d.job?.error && d.job.done ? ` <span class="text-rose-700">${esc(d.job.error)}</span>` : ""}</p>
-    ${d.video ? `<a href="${esc(d.video)}" target="_blank" class="${BTN.secondary}">${icon("play_circle")}<span>Watch the rendered video</span></a>` : ""}
+    ${d.video && d.kind !== "stage" ? `<a href="${esc(d.video)}" target="_blank" class="${BTN.secondary}">${icon("play_circle")}<span>Watch the rendered video</span></a>
+      <a href="${esc(d.video)}" download="${esc(ED.slug)}.mp4" class="${BTN.secondary}">${icon("download")}<span>Download video</span></a>` : ""}
     ${approved ? button("secondary", "undo", "Take it back to edit", 'id="ed-reopen"')
       : `${button(changed ? "primary" : "secondary", "movie", rendering ? "Rendering…" : "Render the video", `id="ed-render" ${busy ? "disabled" : ""}`)}
          <button id="ed-approve" class="${BTN.approve} disabled:opacity-40 disabled:cursor-not-allowed" ${busy || changed ? "disabled" : ""} title="${changed ? "Render the video first, watch it, then approve" : "Approve: ready for upload"}">${icon("check")}<span>Approve video</span></button>`}</div>`;
