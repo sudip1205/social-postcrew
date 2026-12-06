@@ -75,6 +75,7 @@ drive_folder_upload
 edit
 edit_calendar
 edit_note
+edit_square
 electric_bolt
 equalizer
 error
