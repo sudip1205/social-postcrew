@@ -106,13 +106,17 @@ function vdDraw() {
         <div class="px-4 pb-4 grid gap-3 md:grid-cols-2">
           <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Topic</span>
             <input id="vd-own-topic" maxlength="120" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. how a CDN serves a video near you"></label>
-          <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Working title</span>
+          <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Working Title</span>
             <input id="vd-own-title" maxlength="90" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. Why Netflix never buffers"></label>
-          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">${tip("Hook (first 2 seconds)", "The first line the viewer hears. The script opens with it.")}</span>
+          <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Format</span>
+            <select id="vd-own-format" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500"><option value="short">Short (vertical, 90-120 s)</option><option value="long">Long (16:9)</option></select></label>
+          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">${tip("Hook / Opening Line", "The first line the viewer hears. The script opens with it.")}</span>
             <input id="vd-own-hook" maxlength="300" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. Your movie is not coming from Netflix."></label>
-          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">What the animation shows</span>
+          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">${tip("Story & Coverage", "How the video goes and what it must cover: the steps, terms, numbers and examples.")}</span>
+            <textarea id="vd-own-story" rows="4" maxlength="3000" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. start with the far-away server, show why distance is slow, then edge copies, cache hits and misses, end on what it costs"></textarea></label>
+          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">Key Visuals</span>
             <textarea id="vd-own-visual" rows="3" maxlength="2000" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. a phone asks a server far away, then a box in the same city answers; a map lights up the copies"></textarea></label>
-          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">Reference links (one per line)</span>
+          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">References (links, one per line)</span>
             <textarea id="vd-own-refs" rows="2" maxlength="2000" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="https://..."></textarea></label>
           <div class="md:col-span-2 flex flex-wrap items-center gap-2">
             ${button("primary", "add", "Add plan", 'id="vd-own-add"')}
@@ -175,7 +179,7 @@ function vdPlanCard(p) {
   return `
     <div class="rounded-lg border border-slate-200 bg-white p-4 ${p.episode ? "" : "lg:col-span-2"}">
       <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">${icon("lightbulb", "text-slate-500")} Plan</h3>
-      <div class="space-y-1">${field("angle", "Angle")}${field("context", "What it is about")}${field("example", "Example")}${field("takeaway", "Takeaway")}${field("hook", "Hook (first 2 seconds)")}${field("visual", "What the animation shows")}${(p.references || []).length ? `<p class="text-sm text-slate-700"><span class="text-xs font-semibold text-slate-500">References:</span> ${p.references.map((u) => `<a class="text-violet-700 underline break-all" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(", ")}</p>` : ""}</div>
+      <div class="space-y-1">${field("angle", "Angle")}${field("context", p.own ? "Story & Coverage" : "What it is about")}${field("example", "Example")}${field("takeaway", "Takeaway")}${field("hook", "Hook / Opening Line")}${field("visual", "Key Visuals")}${(p.references || []).length ? `<p class="text-sm text-slate-700"><span class="text-xs font-semibold text-slate-500">References:</span> ${p.references.map((u) => `<a class="text-violet-700 underline break-all" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(", ")}</p>` : ""}</div>
       ${r.trend_score != null || r.why ? `<div class="mt-2 text-xs text-slate-600 space-y-0.5">
         ${r.trend_score != null ? `<p>${tip("Research", "Read from YouTube when the plan was written: how this subject is doing right now.")}: trend ${r.trend_score}/100${r.label ? ` (${esc(r.label)})` : ""}${r.views_per_day != null ? ` · ${Number(r.views_per_day).toLocaleString()} views/day` : ""}${r.engagement_pct != null ? ` · ${r.engagement_pct}% like` : ""}</p>` : ""}
         ${r.why ? `<p>${esc(r.why)}</p>` : ""}${r.gap ? `<p>Gap to fill: ${esc(r.gap)}</p>` : ""}</div>` : ""}
@@ -281,7 +285,7 @@ function vdWire(root) {
   root.querySelector("#vd-own")?.addEventListener("toggle", (e) => { VD_OWN_OPEN = e.target.open; });
   root.querySelector("#vd-own-add")?.addEventListener("click", async (e) => {
     const val = (id) => root.querySelector(id)?.value.trim() || "";
-    const body = { topic: val("#vd-own-topic"), title: val("#vd-own-title"), hook: val("#vd-own-hook"), visual: val("#vd-own-visual"), references: val("#vd-own-refs"), format: "short" };
+    const body = { topic: val("#vd-own-topic"), title: val("#vd-own-title"), hook: val("#vd-own-hook"), story: val("#vd-own-story"), visual: val("#vd-own-visual"), references: val("#vd-own-refs"), format: root.querySelector("#vd-own-format")?.value || "short" };
     const msg = root.querySelector("#vd-own-msg");
     if (!body.topic && !body.title) { msg.textContent = "Write a topic or a working title."; msg.className = "text-xs text-red-600"; return; }
     e.currentTarget.disabled = true;

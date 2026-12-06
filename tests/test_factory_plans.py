@@ -45,7 +45,7 @@ class FactoryPlanTests(unittest.TestCase):
         # owner 2026-12-05: Topic, Working title, Hook (first 2 seconds), What the animation shows, Reference links
         with TempWorkspace() as ws, fake_factory(ws, desk=True) as (root, calls):
             item = factory_plans.add_own(ws, title="Why Netflix never buffers", topic="how a CDN serves video near you",
-                                         hook="Your movie is not coming from Netflix.", visual="a phone asks a far server, then a box in the same city",
+                                         hook="Your movie is not coming from Netflix.", story="distance is slow, then edge copies and cache misses", visual="a phone asks a far server, then a box in the same city",
                                          references="see https://example.com/cdn and https://example.org/edge, thanks")
             self.assertEqual(item["references"], ["https://example.com/cdn", "https://example.org/edge"])
             factory_plans.write_script(ws, item["id"])
@@ -53,12 +53,13 @@ class FactoryPlanTests(unittest.TestCase):
             self.assertEqual(factory_plans.get(ws, item["id"])["state"], "script", factory_plans.get(ws, item["id"]).get("error"))
             prompt = next(c[1]["input"] for c in calls if "claude" in c[0][0])
             for text in ("Why Netflix never buffers", "how a CDN serves video near you", "Your movie is not coming from Netflix.",
-                         "a box in the same city", "https://example.com/cdn"):
+                         "a box in the same city", "edge copies and cache misses", "https://example.com/cdn"):
                 self.assertIn(text, prompt)
 
     def test_own_topic_needs_a_topic_or_title_and_real_links(self):
         with TempWorkspace() as ws:
             self.assertEqual(factory_plans.add_own(ws, topic="How GPS finds you")["title"], "How GPS finds you")
+            self.assertEqual(factory_plans.add_own(ws, topic="How GPS finds you", fmt="long")["format"], "long")
             with self.assertRaises(ValueError):
                 factory_plans.add_own(ws)
             with self.assertRaises(ValueError):

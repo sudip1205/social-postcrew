@@ -1059,7 +1059,7 @@ def make_handler(studio):
                     ("POST", "/api/factory-plans/plan"): lambda: factory_plans.plan(ws, self.body().get("topic"), self.body().get("count", 3),
                                                                                     self.body().get("hint", ""), self.body().get("format", "short")),
                     ("POST", "/api/factory-plans/add"): lambda: factory_plans.add_own(ws, self.body().get("title"), self.body().get("angle", ""),
-                                                                                   self.body().get("format", "short"), **{k: self.body().get(k, "") for k in ("topic", "hook", "visual", "references")}),
+                                                                                   self.body().get("format", "short"), **{k: self.body().get(k, "") for k in ("topic", "hook", "story", "visual", "references")}),
                     ("POST", "/api/factory-plans/script"): lambda: factory_plans.write_script(ws, self.body().get("id"), self.body().get("instructions", "")),
                     ("POST", "/api/factory-plans/make"): lambda: factory_plans.make(ws, self.body().get("id"), self.body().get("look"),
                                                                                   theme=self.body().get("theme")),
