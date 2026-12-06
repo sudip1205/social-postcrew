@@ -32,7 +32,7 @@ SCHEMA = {
             "id": {"type": "string", "description": "short lowercase name; the first is \"hook\""},
             "template": {"type": "string"},
             "beats": {"type": "array", "items": {"type": "integer"}, "description": "[first, last] beat of this scene, 1-based"},
-            "keys": {"type": "array", "items": {"type": "string"}, "description": "the boxed caption words of this scene"},
+            "keys": {"type": "array", "items": {"type": "string"}, "description": "the caption words of this scene drawn in the accent colour"},
             "params": {"type": "object"},
             "steps": {"type": "array", "items": STEP}},
             "required": ["id", "template", "beats", "keys", "params", "steps"]}},

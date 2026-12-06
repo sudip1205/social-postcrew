@@ -286,7 +286,7 @@ The owner bought the Keyframes "Full Visual" pack: "I want postcrew videos to ma
 interactive video ... use as much as we can of those visual style", and it "burns tokens fast". So the look is kept and the expense is not:
 the pack codes every scene of every video with its own agent; here every scene is one template from a fixed library (the catalog below),
 filled in one plan. A voice explains; the screen is the explanation. A word-by-word caption on top says each word as it is spoken with one
-boxed key word per line, and under it the real thing the sentence is about changes on the word that changes it. Someone with the sound off
+coloured key word per line, and under it the real thing the sentence is about changes on the word that changes it. Someone with the sound off
 follows the whole argument.
 
 ## G1. Scenes
@@ -315,7 +315,7 @@ follows the whole argument.
   still for more than about a second (the engine adds a slow push-in, but a push-in alone is not an explanation).
 - Only the verbs a template lists, only targets that exist in its params (node ids, layer names, cluster labels, event labels).
 
-## G4. Key words (the caption's boxed word)
+## G4. Key words (the caption's coloured word)
 - "keys": the words that carry the argument, about one per five spoken words: numbers, names, the verb that carries the idea. Read alone,
   top to bottom, the key words are the argument. Each must be a word said in that scene. Never "the", "a", "it", "this".
 
@@ -323,4 +323,15 @@ follows the whole argument.
 Pills and badges with a dot, coloured status labels, step-number cards, a headline that repeats the caption, rows of coloured bars to
 compare (use compare, or the real artifact), dashed connector lines, four cards at once, fake apps when the real one exists, text that
 says what the picture should show. On-screen text is short: a label of a few words, never a sentence.
+
+## G6. Show the story, not just the idea (owner, 2026-12-06: "there is not much animation or visuals, just a couple of fancy artworks and texts. When talking about a game or describing a scenario I want the visual on the screen")
+- Every time the voice tells a moment (a player, a match, "imagine you...", your friend, a kid, a hacker, a shop, a call), draw THAT
+  moment: "game" for anything played (players moving, a shot, an aimbot snapping, a wallhack, a ban), "scenario" for people living it
+  (they walk in, talk in bubbles, hand things over, get an alert). A video about a game shows the game; a video with a person shows the
+  person. Use them for at least a third of the scenes when the topic has players or people.
+- The abstract templates (layers, lattice, tree, table...) only for the mechanism itself, and even then busy: at least one step per
+  beat of the scene (the check refuses fewer), the moments of action spread over the scene, not all on its first word.
+- Prefer many short scenes that each do something over a few long ones that hold a picture: a scene longer than three beats needs a
+  step on almost every sentence.
+- People say short lines (up to 8 words) in bubbles that echo the voice, never a whole sentence of it.
 <!-- end -->
