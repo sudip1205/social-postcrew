@@ -336,6 +336,10 @@ class ShortsWriter(Agent):
                                       f"Angle: {topic.get('angle')}" if topic.get("angle") and topic.get("angle") != subject else "",
                                       f"Category: {ctx.cat['label']}: {ctx.cat.get('brief', '')}" if getattr(ctx, "cat", None) else "",
                                       ("Recent videos (do not repeat their title): " + "; ".join(_recent(ctx))) if _recent(ctx) else ""] if x)
+        own = topic.get("owner_plan") or {}
+        for k, v in own.items():   # the owner's own-topic form: their hook, pictures and working title steer the scene plan and the title
+            if k.startswith(("hook:", "what the animation shows", "working title")):
+                notes.append(f"{k.split(' (')[0].split(':')[0].capitalize()} the owner gave: {v}")
         got = stage.plan(lambda system, prompt, schema: self.ask(ctx, system, prompt, schema), root, ep, slug, says, about, notes,
                          log=lambda m: ctx.run.event(self.id, "stage", m))
         problems = got["problems"]

@@ -18,6 +18,7 @@ Nothing else removes a plan, except your own Remove.
 """
 from . import rules
 import json
+import re
 from pathlib import Path
 import threading
 import uuid
@@ -128,15 +129,36 @@ def _plan(ws, topic, count, hint, fmt, llm, research):
     return {"added": len(plans)}
 
 
-def add_own(ws, title, angle="", fmt="short"):
-    """A plan typed by you, without research."""
-    title = " ".join(str(title or "").split())
+OWN_FIELDS = {   # owner 2026-12-05: "if I want to do video with my own topic ... create me a form with these fields and then consider each field"
+    "topic": 120, "title": 90, "hook": 300, "visual": 2000, "references": 2000}
+
+
+def _links(text):
+    return [u for u in re.findall(r"https?://[^\s,<>\"']+", str(text or ""))][:10]
+
+
+def add_own(ws, title="", angle="", fmt="short", topic="", hook="", visual="", references=""):
+    """A plan typed by you, without research: Topic, Working title, Hook (first 2 seconds), What the animation shows, Reference links.
+    Every field you fill goes to the script writer (and the picture planner) as your direction."""
+    title = " ".join(str(title or "").split())[:OWN_FIELDS["title"]]
+    topic = " ".join(str(topic or "").split())[:OWN_FIELDS["topic"]]
+    if not title and topic:
+        title = topic[:OWN_FIELDS["title"]]
     if not 5 <= len(title) <= 90:
-        raise ValueError("the title must be 5-90 characters")
+        raise ValueError("write the topic or a working title (5-90 characters)")
+    hook = str(hook or "").strip()[:OWN_FIELDS["hook"]]
+    visual = str(visual or "").strip()[:OWN_FIELDS["visual"]]
+    refs = _links(references)
+    if str(references or "").strip() and not refs:
+        raise ValueError("reference links must start with http:// or https://")
     with _lock:
         st = load(ws)
-        item = {"id": uuid.uuid4().hex[:8], "title": title, "angle": str(angle or "").strip() or title, "context": "", "example": "", "takeaway": "",
-                "topic": title, "format": fmt if fmt in ("short", "long") else "short", "state": "planned", "created_at": _now(), "own": True}
+        item = {"id": uuid.uuid4().hex[:8], "title": title, "angle": str(angle or "").strip() or topic or title, "context": "", "example": "",
+                "takeaway": "", "topic": topic or title, "format": fmt if fmt in ("short", "long") else "short", "state": "planned",
+                "created_at": _now(), "own": True}
+        if hook: item["hook"] = hook
+        if visual: item["visual"] = visual
+        if refs: item["references"] = refs
         st["items"].append(item)
         _save(ws, st)
     return item
@@ -196,6 +218,16 @@ def remove(ws, pid):
 # ---------- 2. the script: a crew run that writes it and stops before the video ----------
 def _topic_out(item):
     owner = {k: item[k] for k in ("title", "angle", "context", "example", "takeaway", "tags") if item.get(k)}
+    if item.get("own") and item.get("topic") and item["topic"] != item["title"]:
+        owner["topic (what the video is about)"] = item["topic"]
+    if item.get("own") and item.get("title"):
+        owner["working title (the idea of the YouTube title; it may be sharpened)"] = owner.pop("title")
+    if item.get("hook"):
+        owner["hook: the first 2 seconds (open the video with this, keep its idea and its words as far as the rules allow)"] = item["hook"]
+    if item.get("visual"):
+        owner["what the animation shows (the pictures the owner wants: write sentences for these pictures and draw them)"] = item["visual"]
+    if item.get("references"):
+        owner["references"] = item["references"]   # owner_plan_block: "read them if you can browse"
     if item.get("instructions"):
         owner["instructions for the script"] = item["instructions"]
     return {"topic": item["title"], "angle": item.get("angle") or item["title"], "why_now": "your Factory plan", "planned": "factory",

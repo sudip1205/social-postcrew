@@ -183,3 +183,4 @@ scatter_plot
 view_column
 download
 draw
+edit_square

@@ -214,6 +214,12 @@ def owner_plan_block(ctx, agent_id):
         lines.append(f"What it must cover (the owner's details):\n{p['context']}")
     if p.get("how"):
         lines.append(f"How the owner wants it made (style, structure, pictures, examples, tone):\n{p['how']}")
+    hook = next((v for k, v in p.items() if k.startswith("hook:")), "")
+    if hook:
+        lines.append(f"The owner's hook, the first 2 seconds (open with it):\n{hook}")
+    shows = next((v for k, v in p.items() if k.startswith("what the animation shows")), "")
+    if shows:
+        lines.append(f"What the animation must show (the owner's pictures):\n{shows}")
     if p.get("references"):
         lines.append("The owner's references (read them if you can browse): " + ", ".join(p["references"]))
     return "\n".join(lines)

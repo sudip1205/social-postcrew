@@ -4,6 +4,7 @@
 let VD = null, vdTimer = null;
 const VD_THEME = {};   // the theme picked for a plan before Make the video (owner, 2026-11-24)
 const VD_OPEN = new Set(), VD_EDIT = new Set();
+let VD_OWN_OPEN = false;   // the own-topic form stays open across refreshes while you use it
 const VD_VOICE = {
   none: ["pending", "No voice yet"], processing: ["running", "Processing your voice"], ready: ["awaiting_approval", "Listen and approve"],
   approved: ["approved", "Voice approved"], failed: ["failed", "Voice failed"],
@@ -100,6 +101,25 @@ function vdDraw() {
           <select id="vd-format" class="text-sm rounded-lg border-slate-300"><option value="short">Short</option><option value="long">Long</option></select></label>
         ${button("primary", "travel_explore", vdBusy(pl) ? "Planning…" : "Plan", `id="vd-plan" ${vdBusy(pl) ? "disabled" : ""}`)}
       </div>
+      <details id="vd-own" class="mt-3 rounded-lg border border-slate-200 bg-white" ${VD_OWN_OPEN ? "open" : ""}>
+        <summary class="cursor-pointer select-none px-4 py-2.5 text-sm font-semibold text-slate-700 flex items-center gap-2">${icon("edit_square", "text-slate-500")} ${tip("Your own topic", "A video on a topic you choose, without the research step. Every field you fill goes to the Script Writer and to the picture planner.")}</summary>
+        <div class="px-4 pb-4 grid gap-3 md:grid-cols-2">
+          <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Topic</span>
+            <input id="vd-own-topic" maxlength="120" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. how a CDN serves a video near you"></label>
+          <label class="block"><span class="block text-xs font-medium text-slate-600 mb-1">Working title</span>
+            <input id="vd-own-title" maxlength="90" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. Why Netflix never buffers"></label>
+          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">${tip("Hook (first 2 seconds)", "The first line the viewer hears. The script opens with it.")}</span>
+            <input id="vd-own-hook" maxlength="300" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. Your movie is not coming from Netflix."></label>
+          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">What the animation shows</span>
+            <textarea id="vd-own-visual" rows="3" maxlength="2000" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="e.g. a phone asks a server far away, then a box in the same city answers; a map lights up the copies"></textarea></label>
+          <label class="block md:col-span-2"><span class="block text-xs font-medium text-slate-600 mb-1">Reference links (one per line)</span>
+            <textarea id="vd-own-refs" rows="2" maxlength="2000" class="w-full text-sm rounded-lg border-slate-300 focus:border-violet-500 focus:ring-violet-500" placeholder="https://..."></textarea></label>
+          <div class="md:col-span-2 flex flex-wrap items-center gap-2">
+            ${button("primary", "add", "Add plan", 'id="vd-own-add"')}
+            <span id="vd-own-msg" class="text-xs text-slate-500">Then open it below and press Write the script.</span>
+          </div>
+        </div>
+      </details>
       ${vdBusy(pl) ? `<p class="mt-2 text-sm text-slate-600">${icon("progress_activity", "text-sm animate-spin align-middle")} ${esc(pl.step || "Working")} (“${esc(pl.topic || "")}”). About a minute.</p>` : ""}
       ${pl?.error ? `<p class="mt-2 text-sm text-rose-700">${icon("error", "text-sm align-middle")} ${esc(pl.error)}</p>` : ""}
     </div>
@@ -155,7 +175,7 @@ function vdPlanCard(p) {
   return `
     <div class="rounded-lg border border-slate-200 bg-white p-4 ${p.episode ? "" : "lg:col-span-2"}">
       <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">${icon("lightbulb", "text-slate-500")} Plan</h3>
-      <div class="space-y-1">${field("angle", "Angle")}${field("context", "What it is about")}${field("example", "Example")}${field("takeaway", "Takeaway")}</div>
+      <div class="space-y-1">${field("angle", "Angle")}${field("context", "What it is about")}${field("example", "Example")}${field("takeaway", "Takeaway")}${field("hook", "Hook (first 2 seconds)")}${field("visual", "What the animation shows")}${(p.references || []).length ? `<p class="text-sm text-slate-700"><span class="text-xs font-semibold text-slate-500">References:</span> ${p.references.map((u) => `<a class="text-violet-700 underline break-all" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join(", ")}</p>` : ""}</div>
       ${r.trend_score != null || r.why ? `<div class="mt-2 text-xs text-slate-600 space-y-0.5">
         ${r.trend_score != null ? `<p>${tip("Research", "Read from YouTube when the plan was written: how this subject is doing right now.")}: trend ${r.trend_score}/100${r.label ? ` (${esc(r.label)})` : ""}${r.views_per_day != null ? ` · ${Number(r.views_per_day).toLocaleString()} views/day` : ""}${r.engagement_pct != null ? ` · ${r.engagement_pct}% like` : ""}</p>` : ""}
         ${r.why ? `<p>${esc(r.why)}</p>` : ""}${r.gap ? `<p>Gap to fill: ${esc(r.gap)}</p>` : ""}</div>` : ""}
@@ -258,6 +278,24 @@ function vdWire(root) {
   root.querySelectorAll("[data-vd-edit]").forEach(b => b.addEventListener("click", () => edOpen(b.dataset.vdEdit)));   // views/editor.js
   const go = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message, true); } await vdLoad(true); };
   const val = id => root.querySelector(id)?.value || "";
+  root.querySelector("#vd-own")?.addEventListener("toggle", (e) => { VD_OWN_OPEN = e.target.open; });
+  root.querySelector("#vd-own-add")?.addEventListener("click", async (e) => {
+    const val = (id) => root.querySelector(id)?.value.trim() || "";
+    const body = { topic: val("#vd-own-topic"), title: val("#vd-own-title"), hook: val("#vd-own-hook"), visual: val("#vd-own-visual"), references: val("#vd-own-refs"), format: "short" };
+    const msg = root.querySelector("#vd-own-msg");
+    if (!body.topic && !body.title) { msg.textContent = "Write a topic or a working title."; msg.className = "text-xs text-red-600"; return; }
+    e.currentTarget.disabled = true;
+    try {
+      const item = await post("/api/factory-plans/add", body);
+      if (item && item.id) VD_OPEN.add(item.id);
+      VD_OWN_OPEN = false;
+      toast("Plan added. Open it below and press Write the script.");
+      await vdLoad(true);
+    } catch (err) {
+      msg.textContent = String(err.message || err); msg.className = "text-xs text-red-600";
+      e.currentTarget.disabled = false;
+    }
+  });
   root.querySelector("#vd-plan")?.addEventListener("click", () => {
     const topic = val("#vd-topic").trim();
     if (!topic) return toast("Type a topic first", true);
