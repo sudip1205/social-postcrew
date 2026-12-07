@@ -375,7 +375,25 @@ def _queued_post(ws, slug):
     return None
 
 
+_PUBLISHING = set()
+_PUBLISH_LOCK = threading.Lock()
+
+
 def publish_video(ws, slug, title=None, description=None, tags=None):
+    """One upload per video at a time: a second press (or a retried request) while the first is still uploading used to upload the
+    same video again (2026-12-06: the QR Short went up twice)."""
+    with _PUBLISH_LOCK:
+        if slug in _PUBLISHING:
+            raise ValueError("this video is already being published: wait for that upload to finish")
+        _PUBLISHING.add(slug)
+    try:
+        return _publish_video(ws, slug, title, description, tags)
+    finally:
+        with _PUBLISH_LOCK:
+            _PUBLISHING.discard(slug)
+
+
+def _publish_video(ws, slug, title=None, description=None, tags=None):
     """Publish a Factory video to YouTube now, from the Factory (owner, 2026-11-18: "publish it from factory, no need to move to the
     queue"). It goes up with the YouTube visibility in Settings (unlisted). A copy the crew run left in the Queue is used and leaves it."""
     from datetime import date as date_cls

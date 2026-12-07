@@ -252,6 +252,27 @@ class PublishAndDeleteTests(unittest.TestCase):
             self.assertEqual(ws.queue(), [])
             self.assertEqual([r["id"] for r in factory_plans.ready(ws)], [item["id"]])   # make it again, in the look you pick
 
+    def test_a_second_publish_while_the_first_uploads_is_refused(self):
+        """2026-12-06: one press uploaded the same Short twice."""
+        import threading
+        with TempWorkspace() as ws, fake_factory(ws, desk=True) as (root, calls):
+            item, factory_chat = self._made(ws, root)
+            going, release, sent, second = threading.Event(), threading.Event(), [], []
+
+            def slow_publish(ws_, post):
+                sent.append(post["id"]); going.set(); release.wait(5)
+                return dict(post, status="published", url="https://youtu.be/x")
+            with mock.patch("postcrew.agents.publisher.publish_post", slow_publish):
+                t = threading.Thread(target=lambda: factory_chat.publish_video(ws, "bloom"))
+                t.start(); going.wait(5)
+                try:
+                    factory_chat.publish_video(ws, "bloom")
+                except ValueError as e:
+                    second.append(str(e))
+                release.set(); t.join(5)
+            self.assertEqual(len(sent), 1)
+            self.assertIn("already being published", second[0])
+
     def test_publish_uses_the_queue_copy_and_marks_the_plan_published(self):
         with TempWorkspace() as ws, fake_factory(ws, desk=True) as (root, calls):
             item, factory_chat = self._made(ws, root)
