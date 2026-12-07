@@ -491,7 +491,7 @@ def render(ws, slug):
         (ep / "edit").mkdir(exist_ok=True)
         (ep / "edit" / "render.log").write_text((r.stdout or "") + "\n" + (r.stderr or ""))
         if r.returncode:
-            raise ValueError(f"the render failed: {re.sub(chr(27) + r'[[0-9;]*m', '', (r.stderr or r.stdout or ''))[-400:]}")
+            raise ValueError(f"the render failed (exit {r.returncode}): {re.sub(chr(27) + r'[[0-9;]*m', '', (r.stderr or r.stdout or ''))[-400:]}")
         video = root / "out" / f"{slug}-hyperframes.mp4"
         if not video.exists():
             raise ValueError("the render finished but there is no video")
