@@ -184,6 +184,29 @@ class EditorTests(unittest.TestCase):
             ctx = mock.Mock(options={"plan_id": "pl1"}, outputs={"writer": {"slug": SLUG}}, cfg=factory_plans._cfg(ws))
             self.assertTrue(publisher._editable(ctx))
 
+    def test_a_stage_render_aborted_after_it_finished_is_kept(self):
+        """node can die with SIGABRT (-6) in its teardown after writing the video (seen from the Studio, 2026-12-06)."""
+        with TempWorkspace() as ws:
+            root, ep = self._setup(ws)
+            (ep / "explainer.js").unlink()
+            (ep / "stage.json").write_text("{}")
+            out = root / "out" / f"{SLUG}-hyperframes.mp4"
+
+            def fake_run(cmd, **kw):
+                if cmd[0] == "node":
+                    out.write_bytes(b"new")
+                    return mock.Mock(returncode=-6, stdout="stage: done -> out/x.mp4", stderr="")
+                return mock.Mock(returncode=0, stdout="30\n", stderr="")
+            with mock.patch.object(factory_edit.subprocess, "run", fake_run):
+                factory_edit.render(ws, SLUG)
+                self.assertIsNone(_wait(SLUG)["error"])
+
+            def crashed(cmd, **kw):
+                return mock.Mock(returncode=-6, stdout="stage: render 40%", stderr="")
+            with mock.patch.object(factory_edit.subprocess, "run", crashed):
+                factory_edit.render(ws, SLUG)
+                self.assertIn("exit -6", _wait(SLUG)["error"])
+
     def test_a_video_in_the_editor_is_never_due_for_upload(self):
         from postcrew.agents import publisher
         self.assertNotIn("editing", publisher.DUE)

@@ -484,13 +484,18 @@ def render(ws, slug):
         if not stage:
             _fix_look(ws, ep)   # never record a light theme drawn dark
         cmd = ["node", "pipeline/make-stage.mjs", f"episodes/{slug}"] if stage else ["npm", "run", "make", "--", f"episodes/{slug}"]
+        began = time.time()
         try:
-            r = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, timeout=3600)
+            r = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             raise ValueError("the render did not finish within an hour")
         (ep / "edit").mkdir(exist_ok=True)
         (ep / "edit" / "render.log").write_text((r.stdout or "") + "\n" + (r.stderr or ""))
-        if r.returncode:
+        out = root / "out" / f"{slug}-hyperframes.mp4"
+        # node can be aborted (SIGABRT, exit -6) while it tears down after the video is fully written (seen from the Studio,
+        # 2026-12-06): a stage render that said "done" and wrote a new file is a finished render
+        finished = stage and r.returncode < 0 and "stage: done" in (r.stdout or "") and out.exists() and out.stat().st_mtime >= began
+        if r.returncode and not finished:
             raise ValueError(f"the render failed (exit {r.returncode}): {re.sub(chr(27) + r'[[0-9;]*m', '', (r.stderr or r.stdout or ''))[-400:]}")
         video = root / "out" / f"{slug}-hyperframes.mp4"
         if not video.exists():
