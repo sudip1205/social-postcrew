@@ -334,4 +334,13 @@ says what the picture should show. On-screen text is short: a label of a few wor
 - Prefer many short scenes that each do something over a few long ones that hold a picture: a scene longer than three beats needs a
   step on almost every sentence.
 - People say short lines (up to 8 words) in bubbles that echo the voice, never a whole sentence of it.
+
+## G7. The subject itself, its real parts named (owner, 2026-12-06: "the video does not show real qr code and the different parts of it")
+- When the video is about a thing people can see (a QR code, a barcode, a card, a chip, a screen), draw THE REAL THING with the template
+  made for it, and keep it on screen through the sentences about it: "qr" draws a real, scannable QR code. A grid of dots, a hero icon or
+  boxes standing in for the subject is a failed video.
+- Every part the voice names is pointed at on the word that names it, on the real thing: "these three big squares" lights the finder
+  patterns, "error correction" lights the error-correction modules, "scratched" scratches the code, "rebuilds" brings the lost modules
+  back, "masks" flashes the masks. A sentence about a part with no step pointing at it is a failed sentence.
+- A comparison of the subject (a long link vs a short one) changes the real thing on screen ("encode" the longer text), not two boxes.
 <!-- end -->
