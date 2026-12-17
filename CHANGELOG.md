@@ -274,6 +274,9 @@
   JavaScript build step. `scripts/stitch_sync.py` and `scripts/stitch_check.py` keep it faithful.
 
 ### Changed
+- **Reconnect LinkedIn/YouTube on a locked Studio.** Coming back from the LinkedIn or Google sign-in, the browser leaves the
+  Studio cookie off, so the return page said "Studio is locked" and the new token was never saved. The two return pages now open
+  without the cookie; the one-time sign-in code only a signed-in Studio starts still guards them.
 - **Scripts that pass the Editor.** The Week Planner now knows how long each video is and plans one main idea per video (about one
   idea per 25 seconds) instead of bundling several subtopics. The writer is told the length is a hard limit and that the brief's
   beats are one sentence each in a Short; standard concepts need no source but are worded carefully, and examples are introduced

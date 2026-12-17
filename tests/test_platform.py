@@ -489,6 +489,15 @@ class NetworkAccessTests(unittest.TestCase):
         self.assertEqual(self.req("GET", "/api/overview", auth)[0], 200)
         self.assertEqual(self.req("GET", "/api/overview", {"Authorization": "Bearer s3cret-token"})[0], 200)
 
+    def test_the_sign_in_return_pages_open_without_the_cookie(self):
+        # LinkedIn/Google send the browser back without the SameSite=Strict cookie; the sign-in state guards these
+        for path in ("/oauth/callback?state=forged&code=x", "/oauth/youtube/callback?state=yt-forged&code=x"):
+            status, data, _ = self.req("GET", path)
+            self.assertNotEqual(status, 401, path)
+            self.assertIn(b"did not start here", data, path)
+        self.assertEqual(self.req("POST", "/oauth/callback", {"X-Postcrew": "1"}, "{}")[0], 401)
+        self.assertEqual(self.req("GET", "/oauth/start")[0], 401)
+
     def test_a_write_must_come_from_the_page_it_was_reached_on(self):
         auth = {"Cookie": "postcrew_token=s3cret-token", "X-Postcrew": "1", "Content-Type": "application/json"}
         self.assertEqual(self.req("POST", "/api/notifications/test", {**auth, "Origin": "http://192.168.1.50:8765"}, "{}")[0], 200)

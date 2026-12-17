@@ -631,7 +631,7 @@ class Studio:
         if q.get("error"):
             raise ValueError(f"LinkedIn said: {q['error']} - {q.get('error_description', '')}")
         state = q.get("state", "")
-        if state not in self.oauth_states:
+        if state not in self.oauth_states or state.startswith("yt-"):
             raise ValueError("sign-in expired or did not start here; click Connect LinkedIn again")
         del self.oauth_states[state]
         s = self.ws.secrets()
@@ -809,6 +809,11 @@ def make_handler(studio):
             given = [self.headers.get("Authorization", "")[7:] if self.headers.get("Authorization", "").startswith("Bearer ") else ""]
             given += [c.split("=", 1)[1] for c in (self.headers.get("Cookie") or "").replace(" ", "").split(";") if c.startswith("postcrew_token=")]
             if any(g and pysecrets.compare_digest(g, studio.token) for g in given):
+                return True, None
+            # The LinkedIn/YouTube sign-in comes back from their site, and the browser leaves the SameSite=Strict
+            # cookie off that hop, so these pages always looked locked. They let themselves in with the single-use
+            # sign-in state that only a signed-in Studio can start (oauth_callback, youtube_callback).
+            if self.command == "GET" and u.path in ("/oauth/callback", "/oauth/youtube/callback"):
                 return True, None
             link = parse_qs(u.query).get("token", [""])[0]
             if self.command == "GET" and link and pysecrets.compare_digest(link, studio.token):
