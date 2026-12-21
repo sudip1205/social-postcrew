@@ -366,6 +366,16 @@ one direction. The 3D templates come from the owner's Keyframes pack (its kit3d 
 - globe3d points carry their REAL latitude and longitude. Never invent a place.
 - object3d parts are named in the order the voice names them, each with a "part" step on the word that names it.
 
+## T2b. Every component, every cable (owner, 2026-12-21: "the cables are not shown ... very minimal graphics ... all the components are not shown on the video")
+- Every machine, place or part a sentence names is ON SCREEN in that scene as its own real model: the phone, the router, the ISP, the
+  exchange, the landing station, the ship, the repeater. Never leave one out, never stand in a plain box for it (the check refuses a
+  kind with no model).
+- Things that are connected are drawn connected: in net3d, every pair that talks has a link with its real cable kind (fibre, copper,
+  undersea, ethernet, power; wifi, 5g or satellite through the air). A net3d scene with two or more machines and no links is a failed scene.
+- A video about the internet's physical path (cables, the sea, continents, latency) draws the cables: globe3d with "cables" (real routes,
+  real places), net3d with ground "sea" for the sea floor, object3d kind "cable" to cut one open. Never stack3d slabs for a cable.
+- Prefer 3-5 machines per net3d scene to 2: a full, busy picture. Use "cut" when the voice says a cable breaks.
+
 ## T3. Movement
 - The camera already turns slowly on its own; use "focus" (or "zoom" in object3d) at most once a scene, on the word that names the thing.
 - Something moves on every sentence: a packet ("send"), a light, a failure, racks switching on ("fill"), the stack opening ("explode"),
