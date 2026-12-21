@@ -23,7 +23,7 @@ from .. import rules
 from ..yt_tags import merge as merge_tags, problems as tag_problems
 
 KITS = {"iso": "iso-pastel", "blue": "tech-glow", "sketch": "sketch-screens"}   # look -> shorts-factory/styles/<kit>
-LOOK_NAMES = {"iso": "Isometric Pastel", "blue": "Signal (blue), Tech Glow", "sketch": "Sketch Screens", "stage": "Stage (Full Visual)"}
+LOOK_NAMES = {"iso": "Isometric Pastel", "blue": "Signal (blue), Tech Glow", "sketch": "Sketch Screens", "stage": "Stage (Full Visual)", "stage3d": "Stage 3D (Keyframes 3D)"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")
 WRITER_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Bash(npm run variety:*)", "Bash(python3 algo/*)", "Bash(python3 -I algo/*)"]
 SKILL = ".claude/skills/explainer-short-style"
@@ -258,7 +258,7 @@ class ShortsWriter(Agent):
         if factory_styles.is_stage(factory_styles.ticked(ctx.ws)):   # Stage (owner, 2026-12-05): the Full Visual look, no per-video code
             if fmt == "long":   # a vertical look: a 16:9 long video is drawn in Isometric
                 return self._plan_iso(ctx, root, ep, slug, subject, topic, guidance)
-            return self._plan_stage(ctx, root, ep, slug, subject, topic, guidance)
+            return self._plan_stage(ctx, root, ep, slug, subject, topic, guidance, kit=factory_styles.stage_kit(factory_styles.ticked(ctx.ws)))
         if factory_styles.is_iso(factory_styles.ticked(ctx.ws)):   # Isometric Pastel: Claude writes the animation (owner, 2026-11-14)
             return self._plan_iso(ctx, root, ep, slug, subject, topic, guidance)
         if factory_styles.is_sketch(factory_styles.ticked(ctx.ws)):   # Sketch Screens (owner, 2026-11-26: realism, hand-drawn, real screens)
@@ -315,7 +315,7 @@ class ShortsWriter(Agent):
             raise AgentError("the narration writer returned no beats")
         return told
 
-    def _plan_stage(self, ctx, root, ep, slug, subject, topic, guidance=None, says=None):
+    def _plan_stage(self, ctx, root, ep, slug, subject, topic, guidance=None, says=None, kit=None):
         """The Stage look (owner, 2026-12-05): the Full Visual reel style without its token bill. The words come from the narration
         writer (or are the approved ones: says), one call plans the pictures from the scene library (agents/stage.py), the free check
         draws the storyboard, and make-stage.mjs renders it with no model."""
@@ -328,9 +328,10 @@ class ShortsWriter(Agent):
         notes = [str(g) for g in guidance or []]
         hooks = []
         if says is None:
-            told = self._narration(ctx, topic, subject, guidance, extra=stage.pictures_hint(stage.catalog(root)))
+            told = self._narration(ctx, topic, subject, guidance, extra=stage.pictures_hint(stage.catalog(root, kit)))
             says, hooks = [b["say"] for b in told["beats"]], told["hook_options"]
-        (ep / "script.json").write_text(json.dumps({"style": "stage", "topic": subject, "format": "short", "hook_options": hooks,
+        look = "stage3d" if kit == "3d" else "stage"
+        (ep / "script.json").write_text(json.dumps({"style": "stage", **({"look": look} if kit else {}), "topic": subject, "format": "short", "hook_options": hooks,
                                                     "beats": [{"say": x} for x in says]}, ensure_ascii=False, indent=2) + "\n")
         about = "\n".join(x for x in [f"Topic: {subject}" if subject else "",
                                       f"Angle: {topic.get('angle')}" if topic.get("angle") and topic.get("angle") != subject else "",
@@ -341,7 +342,7 @@ class ShortsWriter(Agent):
             if k.startswith(("hook:", "what the animation shows", "working title")):
                 notes.append(f"{k.split(' (')[0].split(':')[0].capitalize()} the owner gave: {v}")
         got = stage.plan(lambda system, prompt, schema: self.ask(ctx, system, prompt, schema), root, ep, slug, says, about, notes,
-                         log=lambda m: ctx.run.event(self.id, "stage", m))
+                         log=lambda m: ctx.run.event(self.id, "stage", m), kit=kit)
         problems = got["problems"]
         if not problems:   # the storyboard for the Factory (free: stills in headless Chrome)
             problems, _ = stage.check(root, ep, fast=False)
@@ -349,7 +350,7 @@ class ShortsWriter(Agent):
         meta = got["meta"]
         return {"slug": slug, "episode": str(ep), "skill": skill_version(root), "title": meta.get("title", ""), "description": meta.get("description", ""),
                 "tags": meta.get("tags") or [], "scene_count": len(says), "narration": said[:4000], "words": len(said.split()), "long": False,
-                "kind": "stage", "style": "stage", "look": "stage", "code_scenes": 0, "story_problems": [], "ticked": ["stage"],
+                "kind": "stage", "style": "stage", "look": look, "code_scenes": 0, "story_problems": [], "ticked": [look],
                 "storyboard_errors": problems, "word_budget": SHORT_MAX_WORDS_ISO, "storyboard": str(ep / "build-stage" / "storyboard.png"),
                 "stage_scenes": len(got["plan"].get("scenes") or [])}
 
@@ -545,8 +546,8 @@ class ShortsWriter(Agent):
         The beats (every word, in order) and the approved voice stay; only explainer.js is drawn again in the new kit. The desk keeps its
         approvals and is told the new look."""
         from .. import voice_desk
-        if look == "stage" and slug:   # the approved words, drawn again in the Stage look (owner, 2026-12-05)
-            return self._restage(ctx, root, slug, guidance)
+        if look in ("stage", "stage3d") and slug:   # the approved words, drawn again in the Stage look (owner, 2026-12-05) or Stage 3D (2026-12-20)
+            return self._restage(ctx, root, slug, guidance, kit="3d" if look == "stage3d" else None)
         if look not in KITS or not slug:   # Isometric, Signal or Sketch Screens (owner, 2026-11-28: Make video in Sketch failed)
             raise AgentError(f"cannot redraw this script in the {look} look", fatal=True)
         ep = voice_desk._root(ctx.ws) / "episodes" / slug
@@ -601,7 +602,7 @@ class ShortsWriter(Agent):
             voice_desk._save_desk(ep, d)
         return out
 
-    def _restage(self, ctx, root, slug, guidance=None):
+    def _restage(self, ctx, root, slug, guidance=None, kit=None):
         """An approved script (any canvas look) drawn again in the Stage look: the beats and the voice stay, the pictures are planned anew."""
         from .. import voice_desk
         ep = voice_desk._root(ctx.ws) / "episodes" / slug
@@ -614,15 +615,15 @@ class ShortsWriter(Agent):
         if not [x for x in says if x.strip()]:
             raise AgentError("the approved script has no beats to draw again", fatal=True)
         topic = dict((ctx.outputs.get("topic") or {}))
-        out = self._plan_stage(ctx, root, ep, slug, topic.get("topic") or before.get("topic") or "", topic, guidance, says=says)
+        out = self._plan_stage(ctx, root, ep, slug, topic.get("topic") or before.get("topic") or "", topic, guidance, says=says, kit=kit)
         after = json.loads((ep / "script.json").read_text())
         after.update({k: before[k] for k in ("hook_options", "topic") if k in before}, style="stage")
         (ep / "script.json").write_text(json.dumps(after, ensure_ascii=False, indent=2) + "\n")
-        out.update(reused=True, restyled="stage")
+        out.update(reused=True, restyled=out["look"])
         d = voice_desk.desk(ep)
         if d:
             d["writer"] = {k: v for k, v in out.items() if not str(k).startswith("_")}
-            d.setdefault("history", []).append({"restyled": "stage", "at": time.time()})
+            d.setdefault("history", []).append({"restyled": out["look"], "at": time.time()})
             voice_desk._save_desk(ep, d)
         return out
 

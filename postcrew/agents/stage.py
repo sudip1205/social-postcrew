@@ -44,8 +44,18 @@ SCHEMA = {
 }
 
 
-def catalog(root):
-    return json.loads((Path(root) / "engine" / "stage" / "catalog.json").read_text())
+# The Stage 3D look (owner, 2026-12-20: "install the Keyframes 3D engine in postcrew and use it to create technology videos"): the same
+# pipeline, planner and render, with the library's 3D templates (family "3d", drawn by the pack's kit3d renderer) as the main pictures and
+# these flat ones kept for what the pack's own kit3d rules leave flat: numbers, tables, a real screen, a QR code.
+FLAT_IN_3D = ("counter", "chart", "table", "phone", "browser", "compare", "qr")
+
+
+def catalog(root, kit=None):
+    """The scene library. kit "3d": the 3D templates and the flat ones allowed beside them; otherwise the flat (Stage) library."""
+    cat = json.loads((Path(root) / "engine" / "stage" / "catalog.json").read_text())
+    if kit == "3d":
+        return {k: v for k, v in cat.items() if v.get("family") == "3d" or k in FLAT_IN_3D}
+    return {k: v for k, v in cat.items() if v.get("family", "2d") != "3d"}
 
 
 def catalog_text(cat):
@@ -81,8 +91,10 @@ def check(root, ep, fast=True):
         return ([f"the check crashed: {(tail or [f'exit {r.returncode}'])[-1][:300]}"] if r.returncode else []), []
 
 
-def _save(ep, slug, got):
+def _save(ep, slug, got, kit=None):
     plan = {"accent": got.get("accent") or "#FFC233", "wrong_picture": got.get("wrong_picture", ""), "scenes": got.get("scenes") or []}
+    if kit:
+        plan["kit"] = kit
     (Path(ep) / "stage.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1) + "\n")
     meta = {"title": got.get("title", ""), "description": got.get("description", ""), "tags": got.get("tags") or [], "privacyStatus": "private",
             "video": f"../../out/{slug}-hyperframes.mp4", "captions": f"../../out/{slug}.srt"}
@@ -90,11 +102,11 @@ def _save(ep, slug, got):
     return plan, meta
 
 
-def plan(ask, root, ep, slug, beats, about, notes=(), log=lambda m: None):
+def plan(ask, root, ep, slug, beats, about, notes=(), log=lambda m: None, kit=None):
     """The scene plan, the title, the description and the tags of one Short whose words are fixed. ask(system, prompt, schema) -> dict.
     Returns {"plan", "meta", "problems"}: problems is what the check still finds after the one repair (empty when clean)."""
-    cat = catalog(root)
-    system = (rules.stage() + "\n\n# The scene library (the only templates there are)\n\n" + catalog_text(cat))
+    cat = catalog(root, kit)
+    system = (rules.stage(kit) + "\n\n# The scene library (the only templates there are)\n\n" + catalog_text(cat))
     lines = numbered(beats)
     prompt = (f"{about}\n\nTHE WORDS (fixed, already approved; never change them). {len(beats)} beats:\n{lines}\n\n"
               f"Plan the pictures: split the beats into scenes (scene 1 = the hook = beat 1 only; every beat in exactly one scene, in order), pick a "
@@ -103,7 +115,7 @@ def plan(ask, root, ep, slug, beats, about, notes=(), log=lambda m: None):
               f"YouTube tags rules)."
               + ("\n\nThe owner's notes:\n- " + "\n- ".join(notes) if notes else ""))
     got = ask(system, prompt, SCHEMA)
-    p, meta = _save(ep, slug, got)
+    p, meta = _save(ep, slug, got, kit)
     problems, _ = check(root, ep)
     log(f"stage plan: {len(p['scenes'])} scenes, {len(problems)} problem(s)")
     if problems:
@@ -112,7 +124,7 @@ def plan(ask, root, ep, slug, beats, about, notes=(), log=lambda m: None):
         got2 = ask(system, fix, SCHEMA)
         if got2.get("scenes"):
             got2.setdefault("title", got.get("title")); got2.setdefault("description", got.get("description")); got2.setdefault("tags", got.get("tags"))
-            p, meta = _save(ep, slug, got2)
+            p, meta = _save(ep, slug, got2, kit)
             problems, _ = check(root, ep)
             log(f"stage plan: repaired, {len(problems)} problem(s) left")
     return {"plan": p, "meta": meta, "problems": problems}

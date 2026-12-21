@@ -165,12 +165,30 @@ class StoryNotLectureTests(unittest.TestCase):
 class FactoryStylesTests(unittest.TestCase):
     """Owner, 2026-11-12: the looks ticked in the Factory are saved and go to the Script Writer and the Factory chat."""
 
+    def test_stage3d_plans_from_the_3d_library(self):
+        """Owner, 2026-12-20: Stage 3D is the Stage pipeline with the Keyframes kit3d templates; the flat Stage look never sees them."""
+        from postcrew import factory_styles as fs
+        from postcrew.agents import stage
+        self.assertTrue(fs.is_stage(["stage3d"]) and fs.is_stage(["stage"]))
+        self.assertEqual(fs.stage_kit(["stage3d"]), "3d")
+        self.assertIsNone(fs.stage_kit(["stage"]))
+        self.assertIn("Stage 3D", fs.instruction(["stage3d"]))
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "engine" / "stage").mkdir(parents=True)
+            (Path(d) / "engine" / "stage" / "catalog.json").write_text(json.dumps({
+                "flow": {"use": "x", "params": {}, "verbs": {}}, "counter": {"use": "x", "params": {}, "verbs": {}},
+                "net3d": {"family": "3d", "use": "x", "params": {}, "verbs": {}}}))
+            self.assertEqual(set(stage.catalog(d, "3d")), {"net3d", "counter"})
+            self.assertEqual(set(stage.catalog(d)), {"flow", "counter"})
+            stage._save(d, "s", {"scenes": []}, "3d")
+            self.assertEqual(json.loads((Path(d) / "stage.json").read_text())["kit"], "3d")
+
     def test_ticked_looks_are_saved_and_explained(self):
         """Owner, 2026-11-21: only two looks, Signal (blue) and Isometric, one at a time; Isometric has a variation."""
         from postcrew import factory_styles as fs
         with TempWorkspace() as ws:
             self.assertEqual(fs.ticked(ws), ["stage"])   # the Stage (Full Visual) look by default (owner, 2026-12-05; was Isometric)
-            self.assertEqual([o["id"] for o in fs.options(ws)], ["stage", "signal", "iso", "sketch"])
+            self.assertEqual([o["id"] for o in fs.options(ws)], ["stage", "stage3d", "signal", "iso", "sketch"])
             self.assertIn("make-stage.mjs", fs.instruction(["stage"]))
             self.assertEqual(fs.save(ws, ["code", "signal", "nope"]), ["signal"])   # the retired looks are not saved
             self.assertEqual([o["id"] for o in fs.options(ws) if o["on"]], ["signal"])

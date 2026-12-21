@@ -344,3 +344,31 @@ says what the picture should show. On-screen text is short: a label of a few wor
   back, "masks" flashes the masks. A sentence about a part with no step pointing at it is a failed sentence.
 - A comparison of the subject (a long link vs a short one) changes the real thing on screen ("encode" the longer text), not two boxes.
 <!-- end -->
+
+<!-- part: stage3d -->
+# Stage 3D rules (the Stage 3D look; owner, 2026-12-20: "install the Keyframes 3D engine in postcrew and use it to create technology videos")
+
+The same plan as the Stage look (G1-G7 hold), drawn in 3D: real machines standing on a dark floor, filmed by a camera that moves slowly in
+one direction. The 3D templates come from the owner's Keyframes pack (its kit3d renderer); the flat ones in the library are only for what
+3D does not show better.
+
+## T1. 3D is the main picture
+- Most scenes (at least two thirds, the hook always) use a 3D template: net3d, stack3d, racks3d, globe3d, object3d.
+- Flat templates (counter, chart, table, phone, browser, compare, qr) only for a number that is the point, a real table or screen, a
+  side-by-side comparison, a QR code. Never two flat scenes in a row.
+- Pick by what the sentence is about: machines talking to each other = net3d; the inside of one thing, in layers = stack3d; scale, many
+  servers, capacity, a failure among many = racks3d; distance, regions, latency, where data travels on the planet = globe3d; the machine
+  itself and its parts = object3d.
+
+## T2. Real machines, real places
+- net3d nodes are the real machines (server, database, phone, router, load balancer, cache, cloud...), or a product by its name (redis,
+  postgres, kafka, nginx, aws...). Up to 5 nodes read best; 7 is the most.
+- globe3d points carry their REAL latitude and longitude. Never invent a place.
+- object3d parts are named in the order the voice names them, each with a "part" step on the word that names it.
+
+## T3. Movement
+- The camera already turns slowly on its own; use "focus" (or "zoom" in object3d) at most once a scene, on the word that names the thing.
+- Something moves on every sentence: a packet ("send"), a light, a failure, racks switching on ("fill"), the stack opening ("explode"),
+  a part named, a number running ("count").
+- The last scene returns to the hook's machines, now resolved (the same template and nodes).
+<!-- end -->

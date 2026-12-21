@@ -11,6 +11,12 @@ STYLES = {   # owner, 2026-11-21: "on factory only keep single blue and isometri
                       "sentence is about (devices, logos, screens, tables, numbers that run) moving on its words, on a dark stage; scenes "
                       "come from a fixed library, so no tokens are spent drawing (shorts-factory/engine/stage). Shorts only; a long "
                       "video is drawn in Isometric"},
+    # owner, 2026-12-20: "install the Keyframes 3D engine in postcrew and use it to create technology videos"
+    "stage3d": {"label": "Stage 3D (Keyframes 3D)", "icon": "view_in_ar",
+                "what": "the Stage reel (word-by-word caption, the voice as the only clock) drawn in 3D with the Keyframes pack's kit3d "
+                        "renderer: real machines on a dark floor (servers, racks, databases, phones, routers, chips, a GPU, the globe), "
+                        "packets flying between them, stacks opening, a camera turning slowly; scenes come from a fixed library, so no "
+                        "tokens are spent drawing (shorts-factory/engine/stage, family 3d). Shorts only; a long video is drawn in Isometric"},
     "signal": {"label": "Signal (blue)", "icon": "insights",
                "what": "the blue look, rendered by the Tech Glow engine (navy glow, icon tiles, light-pulse connectors; owner, 2026-11-15) with "
                        "glowing glass 3D bars and objects, like the published Binary Search Short (owner, 2026-11-17)"},
@@ -37,7 +43,7 @@ VARIANTS = {
 }
 DEFAULT_VARIANT = "pastel"
 SOLO = "3d"   # the retired 3D look (video-engine): no longer offered, kept so old episodes still read
-SOLOS = ("stage", "signal", "iso", "sketch")   # every look makes the whole video by itself: one is ticked at a time
+SOLOS = ("stage", "stage3d", "signal", "iso", "sketch")   # every look makes the whole video by itself: one is ticked at a time
 DEFAULT = ["stage"]   # owner, 2026-12-05: "I want postcrew videos to make with the new visual themes" (was iso since 2026-11-15)
 STATE = "factory-styles"
 
@@ -94,7 +100,17 @@ def is_sketch(styles):
 
 
 def is_stage(styles):
-    return list(styles) == ["stage"]
+    """Stage or Stage 3D: both are planned from the Stage library and rendered by make-stage.mjs."""
+    return list(styles) in (["stage"], ["stage3d"])
+
+
+def is_stage3d(styles):
+    return list(styles) == ["stage3d"]
+
+
+def stage_kit(styles):
+    """The Stage library family the look plans from: "3d" for Stage 3D, None for the flat Stage look."""
+    return "3d" if is_stage3d(styles) else None
 
 
 def variant_line(v):
@@ -109,6 +125,12 @@ def variant_line(v):
 
 def instruction(styles, variant_id=None):
     """The line the Script Writer (and the Factory chat) gets about the looks."""
+    if is_stage3d(styles):
+        return ("LOOK ticked in the Factory: Stage 3D (Keyframes 3D). Do NOT write code: the words go in shorts-factory/episodes/<slug>/script.json "
+                "({\"style\": \"stage\", \"look\": \"stage3d\", \"topic\", \"format\": \"short\", \"beats\": [{\"say\"}...]}) and the pictures in "
+                "stage.json ({\"kit\": \"3d\", ...}), mostly the 3D templates (family \"3d\": net3d, stack3d, racks3d, globe3d, object3d) of "
+                "shorts-factory/engine/stage/catalog.json (rules parts \"stage\" and \"stage3d\"). Run "
+                "`node pipeline/make-stage.mjs episodes/<slug> --check` until it passes (free), then `npm run make -- episodes/<slug>`.")
     if is_stage(styles):
         return ("LOOK ticked in the Factory: Stage (Full Visual). Do NOT write code: the words go in shorts-factory/episodes/<slug>/script.json "
                 "({\"style\": \"stage\", \"topic\", \"format\": \"short\", \"beats\": [{\"say\"}...]}) and the pictures in stage.json, one "

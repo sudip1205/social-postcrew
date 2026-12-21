@@ -52,6 +52,7 @@ def thumbnails():
     return text("thumbnails", "titles")
 
 
-def stage():
-    """The Stage look's scene planner (owner, 2026-12-05): its rules, the titles and the tags."""
-    return text("stage", "titles", "tags")
+def stage(kit=None):
+    """The Stage look's scene planner (owner, 2026-12-05): its rules, the titles and the tags. kit "3d": the Stage 3D look (owner,
+    2026-12-20) adds its own part."""
+    return text("stage", "stage3d", "titles", "tags") if kit == "3d" else text("stage", "titles", "tags")
